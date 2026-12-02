@@ -1,0 +1,21 @@
+src/wiki.tsx
+  s_20ed4f2f1fef68::t_b45937c589d69a 22
+yarn.lock
+  s_20ed4f2f1fef68::t_24cf545ae2ee6d 1346,2158,2447,4699,5312
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "94a94517aff286301c0359be83067f1f71e835e8",
+  "prompts": {},
+  "sessions": {
+    "s_20ed4f2f1fef68": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a235aa-6b5c-7893-b2ea-a996dc51be0d",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "muhai <muhai.li@tuya.com>"
+    }
+  }
+}
