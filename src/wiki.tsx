@@ -19,11 +19,10 @@ import { useBlogMenu, useEvent, useFullWindow } from './hooks'
 import { i18n } from './i18n'
 import { Blog } from './pages'
 import { request } from './request'
-import { checkIsMob, getHash, parseTree, queryRootFirstChildMemo, whenInDEV } from './utils'
+import { getHash, parseTree, queryRootFirstChildMemo, whenInDEV } from './utils'
 import { createWikiPostPath, filterTreeByNav, getWikiNavTitle } from './utils/parseWikiLeaf'
 import nProgress from 'nprogress'
 import { BottomLinks } from './components/bottom-links'
-import { getCurrentThemeType } from './theme'
 
 nProgress.configure({
   showSpinner: false,
@@ -182,32 +181,6 @@ const createWiki = (repo: string) => {
   origin.isWiki = true
   const current = getCurrentLang()
   i18n.setLocal(current.lang || 'en')
-
-  if (!checkIsMob()) {
-    import('@saber2pr/ai-assistant').then(({ initAIAssistant }) => {
-      initAIAssistant({
-        locale: current?.lang === 'zh' ? 'zh-CN' : 'en-US',
-        initialPosition: {
-          x: window.innerWidth - 80,
-          y: window.innerHeight - 180
-        },
-        theme() {
-          return getCurrentThemeType()
-        },
-        async onBeforeChat(messages) {
-          if (!window.__blog) return messages
-          if (!window.__title) return messages
-          return [
-            {
-              role: "system",
-              content: `${i18n.format('aiPrompt')} : ${decodeURIComponent(window.__title)} \n${decodeURIComponent(window.__blog)}`
-            },
-            ...messages
-          ]
-        },
-      })
-    })
-  }
 
   const host = location.host || ''
   const result = host.match(/^([\s\S]*?)\.github\.io$/)
