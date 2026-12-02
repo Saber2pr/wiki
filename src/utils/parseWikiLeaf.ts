@@ -10,6 +10,11 @@ export const createWikiPostPath = (href: string, nav = 'posts') =>
 
 export const getCurrentWikiNav = () => window.__nav || 'posts'
 
+export const getWikiNavTitle = (nav: string) =>
+  Object.prototype.hasOwnProperty.call(window.__navTitles || {}, nav)
+    ? window.__navTitles[nav] || nav
+    : nav
+
 export const filterTreeByNav = <T extends { title: string; path?: string; children?: T[] }>(
   tree: T,
   nav = getCurrentWikiNav()

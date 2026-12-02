@@ -20,7 +20,7 @@ import { i18n } from './i18n'
 import { Blog } from './pages'
 import { request } from './request'
 import { checkIsMob, getHash, parseTree, queryRootFirstChildMemo, whenInDEV } from './utils'
-import { createWikiPostPath, filterTreeByNav } from './utils/parseWikiLeaf'
+import { createWikiPostPath, filterTreeByNav, getWikiNavTitle } from './utils/parseWikiLeaf'
 import nProgress from 'nprogress'
 import { BottomLinks } from './components/bottom-links'
 import { getCurrentThemeType } from './theme'
@@ -110,7 +110,7 @@ export const App = ({ blogTree }: App) => {
                   to={createWikiPostPath(window.__navFirst?.[nav] || '', nav)}
                   isActive={() => window.__nav === nav}
                 >
-                  {nav}
+                  {getWikiNavTitle(nav)}
                 </AppNavLink>
               </li>
             ))}
@@ -171,6 +171,7 @@ declare global {
     __buttomlinksUri
     __navlist?: string[]
     __navFirst?: Record<string, string>
+    __navTitles?: Record<string, string>
     __nav?: string
     __copyrightName?: string
   }
