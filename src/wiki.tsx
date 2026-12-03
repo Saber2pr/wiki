@@ -115,7 +115,7 @@ export const App = ({ blogTree }: App) => {
             ))}
             <li className="nav-block" />
             <li>
-              <SearchInput blog={navFilteredTree} />
+              <SearchInput blog={blogTree} />
             </li>
             {/* <li className="nav-last">
               <a href="https://github.com/Saber2pr">GitHub</a>
