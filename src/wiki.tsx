@@ -20,7 +20,7 @@ import { i18n } from './i18n'
 import { Blog } from './pages'
 import { request } from './request'
 import { getHash, parseTree, queryRootFirstChildMemo, whenInDEV } from './utils'
-import { createWikiPostPath, filterTreeByNav, getWikiNavTitle } from './utils/parseWikiLeaf'
+import { createWikiPostPath, filterTreeByNav, getWikiNavTitle, getCurrentWikiNav } from './utils/parseWikiLeaf'
 import nProgress from 'nprogress'
 import { BottomLinks } from './components/bottom-links'
 
@@ -99,7 +99,10 @@ export const App = ({ blogTree }: App) => {
         <nav className="nav">
           <ul className="nav-ul">
             <li>
-              <AppNavLink to={window.__basename + '/'}>
+              <AppNavLink
+                to={window.__basename + '/'}
+                isActive={() => getCurrentWikiNav() === 'posts'}
+              >
                 {firstBlog?.title?.split(':')[0] || window.__title || 'Home'}
               </AppNavLink>
             </li>
