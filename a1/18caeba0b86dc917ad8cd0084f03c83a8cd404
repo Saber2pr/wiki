@@ -1,0 +1,26 @@
+scripts/test-wiki-integration.cjs
+  s_1cae13d6ddc4e7::t_e100c40efa1d11 76-96
+  s_1cae13d6ddc4e7::t_8dc46c7cc44efe 150,156,160-171
+src/pages/blog/index.tsx
+  s_1cae13d6ddc4e7::t_44053783eb49ec 234,243
+src/utils/wikiNotFound.ts
+  s_1cae13d6ddc4e7::t_33a12d6dfc3aef 23,36-39,42-44,46,50-55
+src/components/Content404/index.tsx
+  s_1cae13d6ddc4e7::t_8dc46c7cc44efe 40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a118caeba0b86dc917ad8cd0084f03c83a8cd404",
+  "prompts": {},
+  "sessions": {
+    "s_1cae13d6ddc4e7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2356e-9ca5-7732-9d4e-c339be8d2c8a",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "muhai <muhai.li@tuya.com>"
+    }
+  }
+}
