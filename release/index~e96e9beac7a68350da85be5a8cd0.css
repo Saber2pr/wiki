@@ -2292,6 +2292,9 @@ body {
   .nav .wiki-nav .WikiNav-Control.nav-a-active {
     border-bottom: 0;
   }
+  .nav .wiki-nav .SearchInput-Icon {
+    margin-right: 0.375rem;
+  }
   .nav .wiki-nav .SearchInput-Icon-Name {
     display: none;
   }
