@@ -56,8 +56,18 @@ export const filterTreeByNav = <T extends { title: string; path?: string; childr
     .map(child => filterNode(child, true))
     .filter((child): child is T => !!child?.path)
 
+  const navTitle = getWikiNavTitle(nav)
+  const visibleChildren = filteredChildren.flatMap(child => {
+    const { name } = parseWikiLeaf(child.title)
+    if (nav !== 'posts' && Array.isArray(child.children) && [nav, navTitle].includes(name)) {
+      // Only lift the tab's own outer folder; preserve child paths and directories.
+      return child.children
+    }
+    return [child]
+  })
+
   return {
     ...tree,
-    children: filteredChildren,
+    children: visibleChildren,
   }
 }
