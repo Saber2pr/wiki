@@ -9,9 +9,6 @@ import 'nprogress/nprogress.css'
 import React, { useEffect, useMemo } from 'react'
 import ReactDOM from 'react-dom'
 
-// /
-import { NavLink } from '@saber2pr/react-router'
-
 import { ErrorBoundary, SearchInput, Themer } from './components'
 import { getCurrentLang, I18nSelect } from './components/i18n-select'
 import { origin } from './config'
@@ -23,6 +20,7 @@ import { getHash, parseTree, queryRootFirstChildMemo, whenInDEV } from './utils'
 import { createWikiPostPath, filterTreeByNav, getWikiNavTitle, getCurrentWikiNav, getWikiHomeNode, findWikiNodePath, parseWikiLeaf } from './utils/parseWikiLeaf'
 import nProgress from 'nprogress'
 import { BottomLinks } from './components/bottom-links'
+import { WikiNav } from './components/wiki-nav'
 
 nProgress.configure({
   showSpinner: false,
@@ -31,22 +29,6 @@ nProgress.configure({
 export interface App {
   blogTree: Blog['tree']
 }
-
-const AppNavLink = ({
-  className = 'nav-a',
-  activeClassName = 'nav-a-active',
-  ...props
-}: NavLink) => (
-  <NavLink
-    className={className}
-    activeClassName={activeClassName}
-    {...props}
-    useBrowserLink={origin.isWiki}
-    onClick={() => {
-      nProgress.start()
-    }}
-  />
-)
 
 export const App = ({ blogTree }: App) => {
   const firstBlog = origin.isWiki
@@ -57,6 +39,17 @@ export const App = ({ blogTree }: App) => {
     [blogTree]
   )
   const expand = useBlogMenu(navFilteredTree, origin.isWiki)
+  const navItems = useMemo(() => [{
+    key: 'posts',
+    title: (firstBlog ? parseWikiLeaf(firstBlog.title).name : '') || window.__title || 'Home',
+    href: window.__basename + '/',
+    active: getCurrentWikiNav() === 'posts',
+  }, ...(window.__navlist || []).map(nav => ({
+    key: nav,
+    title: getWikiNavTitle(nav),
+    href: createWikiPostPath(window.__navFirst?.[nav] || '', nav),
+    active: getCurrentWikiNav() === nav,
+  }))], [firstBlog])
 
   const title = useMemo(() => document.title, [])
 
@@ -100,26 +93,10 @@ export const App = ({ blogTree }: App) => {
     <>
       <header ref={header_ref}>
         <nav className="nav">
-          <ul className="nav-ul">
-            <li>
-              <AppNavLink
-                to={window.__basename + '/'}
-                isActive={() => getCurrentWikiNav() === 'posts'}
-              >
-                {(firstBlog ? parseWikiLeaf(firstBlog.title).name : '') || window.__title || 'Home'}
-              </AppNavLink>
+          <ul className="nav-ul wiki-nav">
+            <li className="wiki-nav-items">
+              <WikiNav items={navItems} onNavigate={() => nProgress.start()} />
             </li>
-            {(window.__navlist || []).map(nav => (
-              <li key={nav}>
-                <AppNavLink
-                  to={createWikiPostPath(window.__navFirst?.[nav] || '', nav)}
-                  isActive={() => window.__nav === nav}
-                >
-                  {getWikiNavTitle(nav)}
-                </AppNavLink>
-              </li>
-            ))}
-            <li className="nav-block" />
             <li>
               <SearchInput blog={blogTree} />
             </li>
