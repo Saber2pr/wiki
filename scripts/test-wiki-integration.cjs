@@ -1,0 +1,190 @@
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const vm = require('node:vm')
+const { test } = require('node:test')
+const ts = require('typescript')
+
+const load = (relative, window, imports = {}) => {
+  const file = path.join(__dirname, '../src', relative)
+  const source = fs.readFileSync(file, 'utf8')
+  const { outputText } = ts.transpileModule(source, { fileName: file, compilerOptions: {
+    module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React,
+  } })
+  const context = { exports: {}, window, require: name => imports[name] || {} }
+  vm.runInNewContext(outputText, context)
+  return context.exports
+}
+
+test('wiki trees scope root articles and resolve nested routes back to original tree paths', () => {
+  const window = { __basename: '/zh', __homeId: '0', __nav: 'life', __navTitles: { life: '生活娱乐' } }
+  const nav = load('utils/parseWikiLeaf.ts', window)
+  const tree = { title: 'root', path: '/blog', children: [
+    { title: '其他根文章:9:essays', path: '/blog/其他根文章' },
+    { title: '首页:0', path: '/blog/首页' },
+    { title: '生活娱乐', path: '/blog/生活娱乐', children: [
+      { title: '子目录', path: '/blog/生活娱乐/子目录', children: [
+        { title: '结构:路由:11/22:life', path: '/blog/生活娱乐/子目录/结构:路由:11/22:life' },
+      ] },
+    ] },
+  ] }
+  assert.equal(nav.getWikiHomeNode(tree).title, '首页:0')
+  const filtered = nav.filterTreeByNav(tree)
+  assert.equal(filtered.children.length, 2)
+  assert.equal(filtered.children[1].title, '子目录')
+  assert.equal(nav.findWikiNodePath(filtered, '/zh/life/11/22/'), '/blog/生活娱乐/子目录/结构:路由:11/22:life')
+  assert.equal(nav.parseWikiLeaf('结构:路由:11/22:life').name, '结构:路由')
+  assert.equal(nav.normalizeWikiPath('/zh/%E7%94%9F%E6%B4%BB/'), '/zh/生活')
+  assert.doesNotThrow(() => nav.normalizeWikiPath('/zh/100%/'))
+  assert.equal(nav.findWikiNodePath(filtered, '/zh/essays/11/22/'), undefined)
+})
+
+test('404 candidates match complete routes and sources, exclude folders, and never redirect to themselves', () => {
+  const window = { __basename: '/zh' }
+  const nav = load('utils/parseWikiLeaf.ts', window)
+  const { getWiki404Candidates } = load('utils/wikiNotFound.ts', window, { './parseWikiLeaf': nav })
+  const wiki = `首页:0
+我的随笔
+  介绍:11/22:essays
+生活娱乐
+  介绍:33/22:life
+  子目录
+    骑行:44/55:life
+    100%完成:66/77:life`
+  assert.equal(getWiki404Candidates(wiki, '/zh/life/11/22/')[0].path, '/zh/essays/11/22/')
+  assert.equal(getWiki404Candidates(wiki, '/zh/life/11/22/')[0].exact, true)
+  assert.equal(getWiki404Candidates(wiki, '/zh/posts/99/22/').length, 0)
+  assert.equal(getWiki404Candidates(wiki, '/zh/blog/生活娱乐/介绍.md')[0].path, '/zh/life/33/22/')
+  assert.equal(getWiki404Candidates(wiki, '/zh/blog/介绍').length, 2)
+  assert.equal(getWiki404Candidates(wiki, '/zh/blog/我的随笔').length, 0)
+  assert.equal(getWiki404Candidates(wiki, '/zh/blog/骑')[0].exact, false)
+  assert.equal(getWiki404Candidates(wiki, '/zh/life/44/55/').length, 0)
+  assert.equal(getWiki404Candidates(wiki, '/zh/blog/100%25完成')[0].title, '100%完成')
+  assert.doesNotThrow(() => getWiki404Candidates(wiki, '/zh/blog/%broken'))
+  assert.equal(getWiki404Candidates(wiki, '/other/blog/介绍').length, 0)
+})
+
+test('a real article titled 404 is not treated as the generated error page', () => {
+  const nav = { getWiki404Candidates: () => [] }
+  const imports = { '../../utils/wikiNotFound': nav }
+  const article = load('components/Content404/index.tsx', { __title: '404', __is404: false }, imports)
+  const error = load('components/Content404/index.tsx', { __title: '404', __is404: true }, imports)
+  assert.equal(article.is404, false)
+  assert.equal(error.is404, true)
+})
+
+test('404 title suggestions do not turn a wrong parent directory into an exact match', () => {
+  const window = { __basename: '/zh' }
+  const nav = load('utils/parseWikiLeaf.ts', window)
+  const { getWiki404Candidates } = load('utils/wikiNotFound.ts', window, { './parseWikiLeaf': nav })
+  const wiki = '生活娱乐\n  骑行:11/22:@life'
+  assert.equal(getWiki404Candidates(wiki, '/zh/blog/其他目录/骑行.md')[0].exact, false)
+  assert.equal(getWiki404Candidates(wiki, '/zh/blog/生活娱乐/骑行.md')[0].exact, true)
+  assert.equal(getWiki404Candidates(wiki, '/zh/blog/骑行')[0].exact, true)
+})
+
+test('404 numeric blog routes cannot be confused with numeric article titles or source aliases', () => {
+  const window = { __basename: '/zh' }
+  const nav = load('utils/parseWikiLeaf.ts', window)
+  const { getWiki404Candidates } = load('utils/wikiNotFound.ts', window, { './parseWikiLeaf': nav })
+  const wiki = '文章:11/22:@life\n22:33/44:@posts'
+  assert.equal(getWiki404Candidates(wiki, '/zh/blog/11/22/')[0].path, '/zh/life/11/22/')
+  const ambiguous = wiki + '\n11\n  22:55/66:@essays'
+  assert.equal(getWiki404Candidates(ambiguous, '/zh/blog/11/22/').length, 2)
+  assert.equal(getWiki404Candidates(ambiguous.replace('@life', '@blog'), '/zh/blog/11/22/').length, 0)
+})
+
+test('explicit nav markers preserve numeric groups and named root directories', () => {
+  const window = { __basename: '/zh', __nav: '2026' }
+  const nav = load('utils/parseWikiLeaf.ts', window)
+  assert.equal(nav.parseWikiLeaf('文章:11/22:@2026').href, '11/22')
+  assert.equal(nav.parseWikiLeaf('文章:11/22:@2026').nav, '2026')
+  assert.equal(nav.parseWikiLeaf('默认:2026:33/44:@posts').name, '默认:2026')
+  const { parseTree } = load('utils/parseTree.ts', window, {
+    '@saber2pr/tree-lang': require('@saber2pr/tree-lang'),
+    '@saber2pr/memo': { default: fn => fn },
+  })
+  const tree = parseTree('root\n  子目录\n    文章:11/22:@2026', 'blog', true)
+  assert.equal(tree.children[0].children[0].path, '/blog/root/子目录')
+  assert.match(nav.findWikiNodePath(tree, '/zh/2026/11/22/'), /^\/blog\/root\/子目录\//)
+  const { getWiki404Candidates } = load('utils/wikiNotFound.ts', window, { './parseWikiLeaf': nav })
+  assert.equal(getWiki404Candidates('文章:11/22:@2026', '/zh/posts/11/22/')[0].path, '/zh/2026/11/22/')
+  assert.equal(getWiki404Candidates('文章:11/22:@2026', '/zh/2026/11/22/').length, 0)
+})
+
+test('folder names that resemble leaf metadata retain their real hierarchy', () => {
+  const { filterTreeByNav } = load('utils/parseWikiLeaf.ts', {
+    __nav: 'life', __navTitles: { life: '生活娱乐' },
+  })
+  const filtered = filterTreeByNav({ title: 'blog', path: '/blog', children: [
+    { title: '生活娱乐:2026', path: '/blog/生活娱乐:2026', children: [
+      { title: '文章:11/22:@life', path: '/blog/生活娱乐:2026/文章' },
+    ] },
+  ] })
+  assert.equal(filtered.children[0].title, '生活娱乐:2026')
+  assert.equal(filtered.children[0].children.length, 1)
+})
+
+test('React headings reuse builder IDs while respecting explicit HTML IDs', () => {
+  const { wikiHeadingIds } = load('utils/wikiHeadingIds.ts', { __headingIds: [
+    { tagName: 'h2', id: '段落' }, { tagName: 'h2', id: 'custom' },
+  ] })
+  const heading = { tagName: 'h2', properties: {} }
+  const custom = { tagName: 'h2', properties: { id: 'custom' } }
+  wikiHeadingIds()({ children: [heading, custom] })
+  assert.equal(heading.properties.id, '段落')
+  assert.equal(custom.properties.id, 'custom')
+})
+
+test('initial fragment restoration handles Chinese and malformed percent IDs safely', () => {
+  const { scrollWikiFragment } = load('hooks/useWikiFragment.ts', {})
+  const reached = []
+  const root = { querySelectorAll: () => ['段落', '100%'].map(id => ({ id, scrollIntoView: () => reached.push(id) })) }
+  scrollWikiFragment(root, '#%E6%AE%B5%E8%90%BD')
+  scrollWikiFragment(root, '#100%')
+  scrollWikiFragment(root, '#missing')
+  scrollWikiFragment(null, '#段落')
+  assert.deepEqual(reached, ['段落', '100%'])
+})
+
+test('404 recovery and manual choices keep query parameters and heading fragments', () => {
+  let redirect
+  const window = { __is404: true, location: {
+    search: '?from=old', hash: '#段落', replace: path => { redirect = path },
+  } }
+  const { Content404 } = load('components/Content404/index.tsx', window, {
+    react: { useEffect: fn => fn(), default: { createElement: (type, props, ...children) => ({ type, props, children }) } },
+  })
+  Content404({ list: [{ title: '文章', path: '/zh/life/11/22/', exact: true }] })
+  assert.equal(redirect, '/zh/life/11/22/?from=old#段落')
+  redirect = undefined
+  const rendered = Content404({ list: [{ title: '文章', path: '/zh/life/11/22/', exact: false }] })
+  const links = []
+  const visit = node => {
+    if (Array.isArray(node)) return node.forEach(visit)
+    if (!node || typeof node !== 'object') return
+    if (node.type === 'a') links.push(node.props.href)
+    node.children?.forEach(visit)
+  }
+  visit(rendered)
+  assert.equal(redirect, undefined)
+  assert.deepEqual(links, ['/zh/life/11/22/?from=old#段落'])
+})
+
+test('wiki Markdown preserves external md URLs while standalone behavior stays unchanged', () => {
+  const origin = { isWiki: true }
+  const react = {
+    createElement: (type, props, ...children) => ({ type, props: { ...props, children } }),
+    lazy: () => () => null,
+  }
+  const { Markdown } = load('components/markdown/index.tsx', {}, {
+    react: { default: react },
+    'react-markdown': { default: 'Markdown' },
+    '../../config': { origin },
+    '../../hooks/useWikiFragment': { useWikiFragment: () => {} },
+  })
+  const renderLink = () => Markdown({ children: 'text' }).props.components.a({ href: 'https://example.com/README.md' }).props.href
+  assert.equal(renderLink(), 'https://example.com/README.md')
+  origin.isWiki = false
+  assert.equal(renderLink(), 'https://example.com/README')
+})

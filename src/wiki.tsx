@@ -20,7 +20,7 @@ import { i18n } from './i18n'
 import { Blog } from './pages'
 import { request } from './request'
 import { getHash, parseTree, queryRootFirstChildMemo, whenInDEV } from './utils'
-import { createWikiPostPath, filterTreeByNav, getWikiNavTitle, getCurrentWikiNav } from './utils/parseWikiLeaf'
+import { createWikiPostPath, filterTreeByNav, getWikiNavTitle, getCurrentWikiNav, getWikiHomeNode, findWikiNodePath, parseWikiLeaf } from './utils/parseWikiLeaf'
 import nProgress from 'nprogress'
 import { BottomLinks } from './components/bottom-links'
 
@@ -49,16 +49,19 @@ const AppNavLink = ({
 )
 
 export const App = ({ blogTree }: App) => {
-  const firstBlog = queryRootFirstChildMemo(blogTree)
+  const firstBlog = origin.isWiki
+    ? getWikiHomeNode(blogTree)
+    : queryRootFirstChildMemo(blogTree) as App['blogTree'] | undefined
   const navFilteredTree = useMemo(
     () => (origin.isWiki ? filterTreeByNav(blogTree) : blogTree),
     [blogTree]
   )
-  const expand = useBlogMenu(navFilteredTree)
+  const expand = useBlogMenu(navFilteredTree, origin.isWiki)
 
   const title = useMemo(() => document.title, [])
 
   const setTitle = () => {
+    if (origin.isWiki) return
     const hash = getHash()
 
     if (hash === '/' && firstBlog?.path) {
@@ -74,7 +77,7 @@ export const App = ({ blogTree }: App) => {
   useEffect(() => {
     if (origin.isWiki) {
       const pathname = window.location.pathname
-      expand(pathname)
+      expand(findWikiNodePath(navFilteredTree, pathname) || pathname)
     } else {
       setTitle()
     }
@@ -103,7 +106,7 @@ export const App = ({ blogTree }: App) => {
                 to={window.__basename + '/'}
                 isActive={() => getCurrentWikiNav() === 'posts'}
               >
-                {firstBlog?.title?.split(':')[0] || window.__title || 'Home'}
+                {(firstBlog ? parseWikiLeaf(firstBlog.title).name : '') || window.__title || 'Home'}
               </AppNavLink>
             </li>
             {(window.__navlist || []).map(nav => (
@@ -132,7 +135,7 @@ export const App = ({ blogTree }: App) => {
           </ul>
         </nav>
       </header>
-      <main ref={main_ref} className="main">
+      <div ref={main_ref} className="main">
         {window.__backgroundImage && (
           <picture
             className="main-bg"
@@ -150,7 +153,7 @@ export const App = ({ blogTree }: App) => {
             latest: false,
           }}
         />
-      </main>
+      </div>
       <footer ref={footer_ref} className="footer">
         <BottomLinks />
       </footer>
@@ -175,6 +178,12 @@ declare global {
     __navFirst?: Record<string, string>
     __navTitles?: Record<string, string>
     __nav?: string
+    __homeId?: string
+    __headingIds?: { tagName: string; id: string | null }[]
+    __is404?: boolean
+    __isArticle?: boolean
+    __publishedTime?: string
+    __modifiedTime?: string
     __copyrightName?: string
   }
 }
@@ -195,7 +204,7 @@ const createWiki = (repo: string) => {
     .then(blogTree => {
       ReactDOM.render(
         <ErrorBoundary>
-          <App blogTree={parseTree(blogTree)} />
+          <App blogTree={parseTree(blogTree, 'blog', true)} />
         </ErrorBoundary>,
         document.getElementById('root')
       )

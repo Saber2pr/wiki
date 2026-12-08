@@ -2,7 +2,7 @@ import { Blog } from '../pages'
 import { collect } from '../utils'
 import { useForceUpdate } from './useForceUpdate'
 
-export const useBlogMenu = (blogRoot: Blog["tree"]) => {
+export const useBlogMenu = (blogRoot: Blog["tree"], matchPathSegments = false) => {
   const forceUpdate = useForceUpdate()
   const nodes = collect(blogRoot)
 
@@ -11,7 +11,7 @@ export const useBlogMenu = (blogRoot: Blog["tree"]) => {
       if (!n?.path) {
         return
       }
-      if (target.startsWith(n.path)) {
+      if (matchPathSegments ? target === n.path || target.startsWith(n.path + '/') : target.startsWith(n.path)) {
         n.expand = true
       } else {
         n.expand = false

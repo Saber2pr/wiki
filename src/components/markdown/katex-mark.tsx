@@ -7,10 +7,14 @@ import math from 'remark-math'
 import comment from 'remark-remove-comments'
 
 import { CodeBlock } from '../codeblock'
+import { origin } from '../../config'
+import { wikiHeadingIds } from '../../utils/wikiHeadingIds'
+import { useWikiFragment } from '../../hooks/useWikiFragment'
 
 export interface KatexMarkdownProps {}
 
 export const KatexMarkdown: React.FC<KatexMarkdownProps> = ({ children }) => {
+  useWikiFragment(children)
   useEffect(() => {
     if (document.querySelector('#katex-css')) {
       return
@@ -26,7 +30,7 @@ export const KatexMarkdown: React.FC<KatexMarkdownProps> = ({ children }) => {
   return (
     <ReactMarkdown
       remarkPlugins={[gfm, comment, math]}
-      rehypePlugins={[html, rehypeKatex]}
+      rehypePlugins={origin.isWiki ? [html, rehypeKatex, wikiHeadingIds] : [html, rehypeKatex]}
       components={{
         code: CodeBlock,
         table: props => {

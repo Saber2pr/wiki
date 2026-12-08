@@ -5,6 +5,9 @@ import gfm from 'remark-gfm'
 import comment from 'remark-remove-comments'
 
 import { CodeBlock } from '../codeblock'
+import { origin } from '../../config'
+import { wikiHeadingIds } from '../../utils/wikiHeadingIds'
+import { useWikiFragment } from '../../hooks/useWikiFragment'
 
 export interface MarkdownProps {}
 
@@ -29,10 +32,11 @@ function hasTwoDollarSigns(str) {
 const LazyComponent = React.lazy(() => import('./katex-mark'))
 
 export const Markdown: React.FC<MarkdownProps> = ({ children }) => {
+  useWikiFragment(children)
   const preview = (
     <ReactMarkdown
       remarkPlugins={[gfm, comment]}
-      rehypePlugins={[html]}
+      rehypePlugins={origin.isWiki ? [html, wikiHeadingIds] : [html]}
       components={{
         code: CodeBlock,
         table: props => {
@@ -49,7 +53,7 @@ export const Markdown: React.FC<MarkdownProps> = ({ children }) => {
         },
         a: props => {
           const { node, href, ...rest } = props
-          const linkHref = href?.replace(/\.md$/, '')
+          const linkHref = origin.isWiki ? href : href?.replace(/\.md$/, '')
           return <a {...rest} href={linkHref} />
         }
       }}

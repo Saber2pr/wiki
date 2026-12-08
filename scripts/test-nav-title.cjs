@@ -45,3 +45,43 @@ test('old payloads, missing titles and empty titles fall back to nav', () => {
     assert.equal(getWikiNavTitle(nav), nav)
   }
 })
+
+test('nav tabs lift their named root folder while retaining nested paths and filtering', () => {
+  const { filterTreeByNav, createWikiPostPath, parseWikiLeaf } = loadNavigation({
+    __basename: '/zh', __nav: 'essays', __navTitles: { essays: '我的随笔' },
+  })
+  const tree = {
+    title: 'root', path: '/blog', children: [
+      { title: '首页:0', path: '/blog/首页' },
+      { title: '我的随笔', path: '/blog/我的随笔', children: [
+        { title: '第一篇:11:essays', path: '/blog/我的随笔/第一篇' },
+        { title: '子目录', path: '/blog/我的随笔/子目录', children: [
+          { title: '第二篇:22:essays', path: '/blog/我的随笔/子目录/第二篇' },
+          { title: '没有 nav:44', path: '/blog/我的随笔/子目录/没有 nav' },
+          { title: '更深目录', path: '/blog/我的随笔/子目录/更深目录', children: [
+            { title: '第三篇:33:essays', path: '/blog/我的随笔/子目录/更深目录/第三篇' },
+            { title: '骑行:55:life', path: '/blog/我的随笔/子目录/更深目录/骑行' },
+          ] },
+        ] },
+      ] },
+    ],
+  }
+  const result = filterTreeByNav(tree)
+  assert.equal(result.children.length, 3)
+  assert.equal(result.children[1].title, '第一篇:11:essays')
+  const folder = result.children[2]
+  assert.equal(folder.title, '子目录')
+  assert.equal(folder.path, '/blog/我的随笔/子目录')
+  assert.equal(folder.children.length, 2)
+  const nested = folder.children[1]
+  assert.equal(nested.title, '更深目录')
+  assert.equal(nested.children.length, 1)
+  const { href, nav } = parseWikiLeaf(nested.children[0].title)
+  assert.equal(createWikiPostPath(href, nav), '/zh/essays/33/')
+  assert.equal(tree.children[1].title, '我的随笔')
+
+  // The default posts view retains its folder structure and the untagged article.
+  const posts = filterTreeByNav(tree, 'posts')
+  assert.equal(posts.children[1].title, '我的随笔')
+  assert.equal(posts.children[1].children[0].children[0].title, '没有 nav:44')
+})
