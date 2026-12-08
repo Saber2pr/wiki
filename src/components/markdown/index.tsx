@@ -7,6 +7,7 @@ import comment from 'remark-remove-comments'
 import { CodeBlock } from '../codeblock'
 import { origin } from '../../config'
 import { wikiHeadingIds } from '../../utils/wikiHeadingIds'
+import { useWikiFragment } from '../../hooks/useWikiFragment'
 
 export interface MarkdownProps {}
 
@@ -31,6 +32,7 @@ function hasTwoDollarSigns(str) {
 const LazyComponent = React.lazy(() => import('./katex-mark'))
 
 export const Markdown: React.FC<MarkdownProps> = ({ children }) => {
+  useWikiFragment(children)
   const preview = (
     <ReactMarkdown
       remarkPlugins={[gfm, comment]}

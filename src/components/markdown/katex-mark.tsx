@@ -9,10 +9,12 @@ import comment from 'remark-remove-comments'
 import { CodeBlock } from '../codeblock'
 import { origin } from '../../config'
 import { wikiHeadingIds } from '../../utils/wikiHeadingIds'
+import { useWikiFragment } from '../../hooks/useWikiFragment'
 
 export interface KatexMarkdownProps {}
 
 export const KatexMarkdown: React.FC<KatexMarkdownProps> = ({ children }) => {
+  useWikiFragment(children)
   useEffect(() => {
     if (document.querySelector('#katex-css')) {
       return

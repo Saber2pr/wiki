@@ -91,6 +91,19 @@ test('explicit nav markers preserve numeric groups and named root directories', 
   assert.equal(getWiki404Candidates('文章:11/22:@2026', '/zh/2026/11/22/').length, 0)
 })
 
+test('folder names that resemble leaf metadata retain their real hierarchy', () => {
+  const { filterTreeByNav } = load('utils/parseWikiLeaf.ts', {
+    __nav: 'life', __navTitles: { life: '生活娱乐' },
+  })
+  const filtered = filterTreeByNav({ title: 'blog', path: '/blog', children: [
+    { title: '生活娱乐:2026', path: '/blog/生活娱乐:2026', children: [
+      { title: '文章:11/22:@life', path: '/blog/生活娱乐:2026/文章' },
+    ] },
+  ] })
+  assert.equal(filtered.children[0].title, '生活娱乐:2026')
+  assert.equal(filtered.children[0].children.length, 1)
+})
+
 test('React headings reuse builder IDs while respecting explicit HTML IDs', () => {
   const { wikiHeadingIds } = load('utils/wikiHeadingIds.ts', { __headingIds: [
     { tagName: 'h2', id: '段落' }, { tagName: 'h2', id: 'custom' },
@@ -100,6 +113,17 @@ test('React headings reuse builder IDs while respecting explicit HTML IDs', () =
   wikiHeadingIds()({ children: [heading, custom] })
   assert.equal(heading.properties.id, '段落')
   assert.equal(custom.properties.id, 'custom')
+})
+
+test('initial fragment restoration handles Chinese and malformed percent IDs safely', () => {
+  const { scrollWikiFragment } = load('hooks/useWikiFragment.ts', {})
+  const reached = []
+  const root = { querySelectorAll: () => ['段落', '100%'].map(id => ({ id, scrollIntoView: () => reached.push(id) })) }
+  scrollWikiFragment(root, '#%E6%AE%B5%E8%90%BD')
+  scrollWikiFragment(root, '#100%')
+  scrollWikiFragment(root, '#missing')
+  scrollWikiFragment(null, '#段落')
+  assert.deepEqual(reached, ['段落', '100%'])
 })
 
 test('exact 404 recovery keeps query parameters and heading fragments', () => {
@@ -124,6 +148,7 @@ test('wiki Markdown preserves external md URLs while standalone behavior stays u
     react: { default: react },
     'react-markdown': { default: 'Markdown' },
     '../../config': { origin },
+    '../../hooks/useWikiFragment': { useWikiFragment: () => {} },
   })
   const renderLink = () => Markdown({ children: 'text' }).props.components.a({ href: 'https://example.com/README.md' }).props.href
   assert.equal(renderLink(), 'https://example.com/README.md')
