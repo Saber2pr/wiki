@@ -1,0 +1,42 @@
+package.json
+  s_1cae13d6ddc4e7::t_627f4da97d1029 7
+src/components/wiki-nav/overflow.ts
+  s_1cae13d6ddc4e7::t_0c9a0c11c6d052 1-13
+src/wiki.tsx
+  s_1cae13d6ddc4e7::t_0c9a0c11c6d052 23,42-52,96-98
+ReadMe.md
+  s_1cae13d6ddc4e7::t_5227aa10f51dff 27-28,36-40
+  s_1cae13d6ddc4e7::t_b13bd3e4d00f01 29-35
+src/components/wiki-nav/style.less
+  s_1cae13d6ddc4e7::t_0c9a0c11c6d052 1-44,58-73,75-79,84-87,89-105,107-108,136-157,159-175,185
+  s_1cae13d6ddc4e7::t_744b2056a48856 106
+  s_1cae13d6ddc4e7::t_7be4539151e15c 45-57,74,82-83,88,109-131,133-135,158,176-184
+  s_1cae13d6ddc4e7::t_f1a2d51d9e3d6b 132
+  s_1cae13d6ddc4e7::t_1bf5dd25cd39b2 80-81
+scripts/test-wiki-nav-overflow.cjs
+  s_1cae13d6ddc4e7::t_627f4da97d1029 1-36
+src/components/wiki-nav/index.tsx
+  s_1cae13d6ddc4e7::t_b13bd3e4d00f01 31,41-45
+  s_1cae13d6ddc4e7::t_dab374d0dfbfec 20,24-25,36-39,52,58,66,78-79,81-90,107-139,150,153-166,171,174
+  s_1cae13d6ddc4e7::t_744b2056a48856 50-51,57,71,73-76
+  s_1cae13d6ddc4e7::t_bcabbfad673364 80
+  s_1cae13d6ddc4e7::t_627f4da97d1029 19
+  s_1cae13d6ddc4e7::t_1d5cbcfc93b304 72,103
+  s_1cae13d6ddc4e7::t_0c9a0c11c6d052 1-18,21-23,26-30,32-35,40,46-49,53-56,59-65,67-70,77,91-102,104-106,140-149,151-152,167-170,172-173,175-184
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a5879bfcaad777fd5754396b1092a2269a73c9fb",
+  "prompts": {},
+  "sessions": {
+    "s_1cae13d6ddc4e7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2356e-9ca5-7732-9d4e-c339be8d2c8a",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "muhai <muhai.li@tuya.com>"
+    }
+  }
+}
