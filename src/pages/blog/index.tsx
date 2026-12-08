@@ -34,7 +34,7 @@ import {
   TextTree,
   timeDeltaFromNow,
 } from '../../utils'
-import { createWikiPostPath, parseWikiLeaf } from '../../utils/parseWikiLeaf'
+import { createWikiPostPath, parseWikiLeaf, normalizeWikiPath } from '../../utils/parseWikiLeaf'
 import { getQuery } from '../../utils/getQuery'
 import { NotFound } from '../not-found'
 import { Markdown } from '../../components/markdown'
@@ -43,7 +43,9 @@ import nprogress from 'nprogress'
 import { parseTitle } from '../../utils/parseTitle'
 
 const getDataLink = (to: string) => {
-  return decodeURIComponent(to.replace(/^\//, '').replace(/\/$/, ''))
+  return origin.isWiki
+    ? normalizeWikiPath(to).replace(/^\//, '')
+    : decodeURIComponent(to.replace(/^\//, '').replace(/\/$/, ''))
 }
 
 const BLink = (props: Link) => {
@@ -103,6 +105,8 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
     const firstBlog = firstBlogProp ?? queryRootFirstChildMemo(tree)
     const links = collect(tree)
     const content404List = getContent404List()
+    const WikiBody = window.__isArticle ? 'article' : 'section'
+    const chineseDates = document.documentElement.lang.startsWith('zh')
 
     const isOpen = useRef(false)
     const aniBtnRef = useRef<{ close: Function }>()
@@ -232,18 +236,29 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
                     <Content404 list={content404List} />
                   </div>
                 ) : (
-                  <>
-                    <h1 className="Blog-Main-Title">{window.__title}</h1>
+                  <WikiBody aria-labelledby="wiki-page-title">
+                    <h1 id="wiki-page-title" className="Blog-Main-Title">{window.__title}</h1>
                     <div className="Blog-Main-Content">
                       <Markdown>{decodeURIComponent(window.__blog)}</Markdown>
-                      {window.__updateTime && (
+                      {(window.__publishedTime || window.__modifiedTime) ? (
+                        <p className="Blog-Main-Content-Date">
+                          {window.__publishedTime && <>
+                            {chineseDates ? '发布于 ' : 'Published '}
+                            <time dateTime={window.__publishedTime}>{window.__publishedTime.slice(0, 10)}</time>
+                          </>}
+                          {window.__modifiedTime && window.__modifiedTime !== window.__publishedTime && <>
+                            {window.__publishedTime ? ' · ' : ''}{chineseDates ? '更新于 ' : 'Updated '}
+                            <time dateTime={window.__modifiedTime}>{window.__modifiedTime.slice(0, 10)}</time>
+                          </>}
+                        </p>
+                      ) : window.__updateTime && (
                         <p className="Blog-Main-Content-Date">
                           {i18n.format('lastUpdate')}{' '}
                           {timeDeltaFromNow(window.__updateTime * 1000)}
                         </p>
                       )}
                     </div>
-                  </>
+                  </WikiBody>
                 )}
                 {window.__adsSlotHtml && (
                   <div
@@ -293,8 +308,8 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
                   const { path: href, title, children } = node
                   if (firstBlog && href === firstBlog.path) return <></>
                   if (origin.isWiki) {
+                    if (children) return <span>{parseTitle(title)}</span>
                     const { name, href: md5Path, nav } = parseWikiLeaf(title)
-                    if (children) return <span>{parseTitle(name)}</span>
                     return (
                       <BLink
                         to={createWikiPostPath(md5Path, nav)}

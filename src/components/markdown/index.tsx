@@ -5,6 +5,7 @@ import gfm from 'remark-gfm'
 import comment from 'remark-remove-comments'
 
 import { CodeBlock } from '../codeblock'
+import { origin } from '../../config'
 
 export interface MarkdownProps {}
 
@@ -49,7 +50,7 @@ export const Markdown: React.FC<MarkdownProps> = ({ children }) => {
         },
         a: props => {
           const { node, href, ...rest } = props
-          const linkHref = href?.replace(/\.md$/, '')
+          const linkHref = origin.isWiki ? href : href?.replace(/\.md$/, '')
           return <a {...rest} href={linkHref} />
         }
       }}

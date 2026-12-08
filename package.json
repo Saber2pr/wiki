@@ -4,6 +4,7 @@
   "version": "0.0.1",
   "scripts": {
     "test:nav": "node --test scripts/test-nav-title.cjs",
+    "test:wiki": "node --test scripts/test-nav-title.cjs scripts/test-wiki-integration.cjs",
     "start": "webpack -w",
     "dev": "cross-env NODE_ENV=development webpack-dev-server",
     "build": "rm -rf ./build && cross-env NODE_ENV=production webpack && yarn inject:statics && cp ./build/index.html ./index.html",
