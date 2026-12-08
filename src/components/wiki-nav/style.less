@@ -1,0 +1,185 @@
+.nav .wiki-nav {
+  --wiki-nav-height: 2.5rem;
+  align-items: center;
+  white-space: nowrap;
+
+  > li { flex-shrink: 0; }
+  > .wiki-nav-items {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .WikiNav {
+    display: flex;
+    position: relative;
+    min-width: 0;
+    width: 100%;
+    line-height: var(--wiki-nav-height);
+  }
+
+  .WikiNav-Link,
+  .WikiNav-Control {
+    box-sizing: border-box;
+    height: var(--wiki-nav-height);
+    padding: 0 0.7rem;
+    white-space: nowrap;
+    text-decoration: none;
+    text-align: center;
+  }
+
+  .WikiNav-Visible {
+    display: flex;
+    min-width: 0;
+    overflow: hidden;
+
+    > a { flex: 0 0 auto; display: block; }
+    > a:first-child {
+      flex-shrink: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .WikiNav-More { flex: 0 0 auto; }
+  .WikiNav-DrawerToggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: var(--wiki-nav-height);
+    height: var(--wiki-nav-height);
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    &.is-open { color: #61dafb; }
+  }
+  .WikiNav-Control {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font: inherit;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+  .WikiNav-Control.nav-a-active { border-bottom: 3px solid #61dafb; }
+  .WikiNav a:hover, .WikiNav button:hover { color: #61dafb; }
+  .WikiNav a:focus-visible, .WikiNav button:focus-visible {
+    outline: 2px solid #61dafb;
+    outline-offset: -2px;
+  }
+
+  .WikiNav-Overflow, .WikiNav-Drawer {
+    position: fixed;
+    z-index: 1000;
+    width: max-content;
+    min-width: 12rem;
+    max-width: calc(100vw - 16px);
+    // Less 3 must leave this calculation to CSS instead of folding it to 24rem.
+    max-width: ~"min(24rem, calc(100vw - 16px))";
+    max-height: ~"calc(100vh - var(--wiki-nav-height) - 28px - var(--wiki-nav-safe-bottom, env(safe-area-inset-bottom, 0px)))";
+    max-height: ~"calc(100dvh - var(--wiki-nav-height) - 28px - var(--wiki-nav-safe-bottom, env(safe-area-inset-bottom, 0px)))";
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.35rem 0 0.75rem;
+    border: 1px solid #454952;
+    border-radius: 6px;
+    background: #20232a;
+    box-shadow: 0 6px 20px #0005;
+    list-style: none;
+
+    &[hidden] { display: none; }
+    > li { display: block; }
+    a {
+      display: block;
+      height: auto;
+      padding: 0.65rem 1rem;
+      border-bottom: 0;
+      text-align: left;
+      line-height: 1.4;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .nav-a-active { background: #373940; }
+  }
+
+  .WikiNav-DrawerBackdrop {
+    position: fixed;
+    z-index: 1000;
+    top: var(--wiki-nav-height);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #0006;
+    touch-action: none;
+  }
+  .WikiNav-Drawer {
+    z-index: 1001;
+    top: var(--wiki-nav-height);
+    left: 0;
+    bottom: 0;
+    width: 20rem;
+    min-width: 0;
+    max-width: calc(100vw - 3rem);
+    max-height: calc(100vh - var(--wiki-nav-height));
+    max-height: calc(100dvh - var(--wiki-nav-height));
+    padding: 1rem 0 ~"calc(16px + var(--wiki-nav-safe-bottom, env(safe-area-inset-bottom, 0px)))";
+    scroll-padding-bottom: ~"calc(16px + var(--wiki-nav-safe-bottom, env(safe-area-inset-bottom, 0px)))";
+    border: 0;
+    border-radius: 0;
+    animation: wiki-nav-drawer-in 0.18s ease-out;
+  }
+
+  .WikiNav-Measurements {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .WikiNav-MeasureRow {
+    display: flex;
+    width: max-content;
+    > span { flex: none; display: block; }
+    > .WikiNav-Control { display: inline-flex; }
+  }
+}
+
+@media screen and (max-width: 790px) {
+  .nav .wiki-nav {
+    --wiki-nav-height: 2rem;
+    .WikiNav-Link, .WikiNav-Control { padding-left: 0.3rem; padding-right: 0.3rem; }
+    .WikiNav-Overflow a, .WikiNav-Drawer a { padding: 0.65rem 1rem; }
+    .WikiNav-Control.nav-a-active { border-bottom: 0; }
+    .SearchInput-Icon-Name { display: none; }
+    .rn-i18n-select-name {
+      max-width: 5rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  // Keep prerendered links reachable without widening the page before React loads.
+  #root-pre .ssr-topheader nav {
+    display: flex;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+    > a { flex-shrink: 0; }
+  }
+}
+
+@keyframes wiki-nav-drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav .wiki-nav .WikiNav-Drawer { animation: none; }
+}
