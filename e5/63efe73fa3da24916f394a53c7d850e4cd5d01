@@ -1,0 +1,28 @@
+src/components/markdown/index.tsx
+  s_1cae13d6ddc4e7::t_6676ed89d742ba 10,35
+src/utils/parseWikiLeaf.ts
+  s_1cae13d6ddc4e7::t_280ffe03a34a50 91
+src/components/markdown/katex-mark.tsx
+  s_1cae13d6ddc4e7::t_6676ed89d742ba 12,17
+scripts/test-wiki-integration.cjs
+  s_1cae13d6ddc4e7::t_6676ed89d742ba 118-128,151
+  s_1cae13d6ddc4e7::t_1d7322adde6720 94-106
+src/hooks/useWikiFragment.ts
+  s_1cae13d6ddc4e7::t_6676ed89d742ba 1-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e563efe73fa3da24916f394a53c7d850e4cd5d01",
+  "prompts": {},
+  "sessions": {
+    "s_1cae13d6ddc4e7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2356e-9ca5-7732-9d4e-c339be8d2c8a",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "muhai <muhai.li@tuya.com>"
+    }
+  }
+}
