@@ -1,0 +1,45 @@
+src/utils/wikiNotFound.ts
+  s_1cae13d6ddc4e7::t_15a4e5945f4926 1-11,13-46
+  s_1cae13d6ddc4e7::t_9dd4838d6f0c06 12
+src/components/markdown/index.tsx
+  s_1cae13d6ddc4e7::t_b4f7128745faca 8,53
+scripts/test-wiki-integration.cjs
+  s_1cae13d6ddc4e7::t_9dd4838d6f0c06 64
+  s_1cae13d6ddc4e7::t_b4f7128745faca 75-91
+  s_1cae13d6ddc4e7::t_edd316cee4e3b0 1-63,65-74
+src/pages/blog/index.tsx
+  s_1cae13d6ddc4e7::t_bbebcddd5ed275 108-109,239-240,243-254,261
+  s_1cae13d6ddc4e7::t_15a4e5945f4926 46-48
+  s_1cae13d6ddc4e7::t_7c8bb50c6f0d1d 37,311
+src/utils/parseWikiLeaf.ts
+  s_1cae13d6ddc4e7::t_7c8bb50c6f0d1d 2-4,16-39,50,58-60
+src/wiki.tsx
+  s_1cae13d6ddc4e7::t_7c8bb50c6f0d1d 23,79,180-181
+  s_1cae13d6ddc4e7::t_ae778841c91c74 52-54
+  s_1cae13d6ddc4e7::t_15a4e5945f4926 59
+  s_1cae13d6ddc4e7::t_bbebcddd5ed275 137,155,182-184
+package.json
+  s_1cae13d6ddc4e7::t_edd316cee4e3b0 7
+AGENTS.md
+  s_1cae13d6ddc4e7::t_17be6c9ad49a23 1-5
+src/hooks/useBlogMenu.ts
+  s_1cae13d6ddc4e7::t_15a4e5945f4926 5,14
+src/components/Content404/index.tsx
+  s_1cae13d6ddc4e7::t_15a4e5945f4926 2,8,15,20,25-26,30,39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "abb3f051e94fab7a612d989da128a396a6c7097a",
+  "prompts": {},
+  "sessions": {
+    "s_1cae13d6ddc4e7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2356e-9ca5-7732-9d4e-c339be8d2c8a",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "muhai <muhai.li@tuya.com>"
+    }
+  }
+}
