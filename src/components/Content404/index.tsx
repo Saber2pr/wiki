@@ -37,7 +37,7 @@ export const Content404: React.FC<Content404Props> = ({ list }) => {
       <ul>
         {list.map(item => (
           <li key={item.path}>
-            <a href={item.path}>{item.title}</a>
+            <a href={item.path + window.location.search + window.location.hash}>{item.title}</a>
           </li>
         ))}
       </ul>

@@ -73,6 +73,27 @@ test('a real article titled 404 is not treated as the generated error page', () 
   assert.equal(error.is404, true)
 })
 
+test('404 title suggestions do not turn a wrong parent directory into an exact match', () => {
+  const window = { __basename: '/zh' }
+  const nav = load('utils/parseWikiLeaf.ts', window)
+  const { getWiki404Candidates } = load('utils/wikiNotFound.ts', window, { './parseWikiLeaf': nav })
+  const wiki = '生活娱乐\n  骑行:11/22:@life'
+  assert.equal(getWiki404Candidates(wiki, '/zh/blog/其他目录/骑行.md')[0].exact, false)
+  assert.equal(getWiki404Candidates(wiki, '/zh/blog/生活娱乐/骑行.md')[0].exact, true)
+  assert.equal(getWiki404Candidates(wiki, '/zh/blog/骑行')[0].exact, true)
+})
+
+test('404 numeric blog routes cannot be confused with numeric article titles or source aliases', () => {
+  const window = { __basename: '/zh' }
+  const nav = load('utils/parseWikiLeaf.ts', window)
+  const { getWiki404Candidates } = load('utils/wikiNotFound.ts', window, { './parseWikiLeaf': nav })
+  const wiki = '文章:11/22:@life\n22:33/44:@posts'
+  assert.equal(getWiki404Candidates(wiki, '/zh/blog/11/22/')[0].path, '/zh/life/11/22/')
+  const ambiguous = wiki + '\n11\n  22:55/66:@essays'
+  assert.equal(getWiki404Candidates(ambiguous, '/zh/blog/11/22/').length, 2)
+  assert.equal(getWiki404Candidates(ambiguous.replace('@life', '@blog'), '/zh/blog/11/22/').length, 0)
+})
+
 test('explicit nav markers preserve numeric groups and named root directories', () => {
   const window = { __basename: '/zh', __nav: '2026' }
   const nav = load('utils/parseWikiLeaf.ts', window)
@@ -126,16 +147,28 @@ test('initial fragment restoration handles Chinese and malformed percent IDs saf
   assert.deepEqual(reached, ['段落', '100%'])
 })
 
-test('exact 404 recovery keeps query parameters and heading fragments', () => {
+test('404 recovery and manual choices keep query parameters and heading fragments', () => {
   let redirect
   const window = { __is404: true, location: {
     search: '?from=old', hash: '#段落', replace: path => { redirect = path },
   } }
   const { Content404 } = load('components/Content404/index.tsx', window, {
-    react: { useEffect: fn => fn(), default: { createElement: () => null } },
+    react: { useEffect: fn => fn(), default: { createElement: (type, props, ...children) => ({ type, props, children }) } },
   })
   Content404({ list: [{ title: '文章', path: '/zh/life/11/22/', exact: true }] })
   assert.equal(redirect, '/zh/life/11/22/?from=old#段落')
+  redirect = undefined
+  const rendered = Content404({ list: [{ title: '文章', path: '/zh/life/11/22/', exact: false }] })
+  const links = []
+  const visit = node => {
+    if (Array.isArray(node)) return node.forEach(visit)
+    if (!node || typeof node !== 'object') return
+    if (node.type === 'a') links.push(node.props.href)
+    node.children?.forEach(visit)
+  }
+  visit(rendered)
+  assert.equal(redirect, undefined)
+  assert.deepEqual(links, ['/zh/life/11/22/?from=old#段落'])
 })
 
 test('wiki Markdown preserves external md URLs while standalone behavior stays unchanged', () => {

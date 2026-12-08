@@ -231,7 +231,7 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
           <main className="Blog-Main" ref={main_ref}>
             {origin.isWiki ? (
               <>
-                {content404List.length > 0 ? (
+                {content404List.length === 1 && content404List[0].exact !== false ? (
                   <div className="Blog-Main-Content">
                     <Content404 list={content404List} />
                   </div>
@@ -240,6 +240,7 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
                     <h1 id="wiki-page-title" className="Blog-Main-Title">{window.__title}</h1>
                     <div className="Blog-Main-Content">
                       <Markdown>{decodeURIComponent(window.__blog)}</Markdown>
+                      {content404List.length > 0 && <Content404 list={content404List} />}
                       {(window.__publishedTime || window.__modifiedTime) ? (
                         <p className="Blog-Main-Content-Date">
                           {window.__publishedTime && <>
