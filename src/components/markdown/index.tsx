@@ -6,6 +6,7 @@ import comment from 'remark-remove-comments'
 
 import { CodeBlock } from '../codeblock'
 import { origin } from '../../config'
+import { wikiHeadingIds } from '../../utils/wikiHeadingIds'
 
 export interface MarkdownProps {}
 
@@ -33,7 +34,7 @@ export const Markdown: React.FC<MarkdownProps> = ({ children }) => {
   const preview = (
     <ReactMarkdown
       remarkPlugins={[gfm, comment]}
-      rehypePlugins={[html]}
+      rehypePlugins={origin.isWiki ? [html, wikiHeadingIds] : [html]}
       components={{
         code: CodeBlock,
         table: props => {

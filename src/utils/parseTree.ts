@@ -3,10 +3,14 @@ import parse, { getAbsPath } from '@saber2pr/tree-lang'
 
 import { TextTree } from './collect'
 
-export const parseTree = (menu: string, base = "blog") => {
+export const parseTree = (menu: string, base = "blog", preserveNamedRoots = false) => {
   const tree = parse(menu, n => {
     n.title = n.name
-    n.path = `/${base}/` + getAbsPath(n)
+    const parts = []
+    if (preserveNamedRoots) {
+      for (let node = n; node.parent; node = node.parent) parts.unshift(node.name)
+    }
+    n.path = `/${base}/` + (preserveNamedRoots ? parts.join('/') : getAbsPath(n))
     return n
   })
   tree.title = base

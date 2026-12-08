@@ -20,7 +20,7 @@ import { i18n } from './i18n'
 import { Blog } from './pages'
 import { request } from './request'
 import { getHash, parseTree, queryRootFirstChildMemo, whenInDEV } from './utils'
-import { createWikiPostPath, filterTreeByNav, getWikiNavTitle, getCurrentWikiNav, getWikiHomeNode, findWikiNodePath } from './utils/parseWikiLeaf'
+import { createWikiPostPath, filterTreeByNav, getWikiNavTitle, getCurrentWikiNav, getWikiHomeNode, findWikiNodePath, parseWikiLeaf } from './utils/parseWikiLeaf'
 import nProgress from 'nprogress'
 import { BottomLinks } from './components/bottom-links'
 
@@ -61,6 +61,7 @@ export const App = ({ blogTree }: App) => {
   const title = useMemo(() => document.title, [])
 
   const setTitle = () => {
+    if (origin.isWiki) return
     const hash = getHash()
 
     if (hash === '/' && firstBlog?.path) {
@@ -105,7 +106,7 @@ export const App = ({ blogTree }: App) => {
                 to={window.__basename + '/'}
                 isActive={() => getCurrentWikiNav() === 'posts'}
               >
-                {firstBlog?.title?.split(':')[0] || window.__title || 'Home'}
+                {(firstBlog ? parseWikiLeaf(firstBlog.title).name : '') || window.__title || 'Home'}
               </AppNavLink>
             </li>
             {(window.__navlist || []).map(nav => (
@@ -178,6 +179,7 @@ declare global {
     __navTitles?: Record<string, string>
     __nav?: string
     __homeId?: string
+    __headingIds?: { tagName: string; id: string | null }[]
     __is404?: boolean
     __isArticle?: boolean
     __publishedTime?: string
@@ -202,7 +204,7 @@ const createWiki = (repo: string) => {
     .then(blogTree => {
       ReactDOM.render(
         <ErrorBoundary>
-          <App blogTree={parseTree(blogTree)} />
+          <App blogTree={parseTree(blogTree, 'blog', true)} />
         </ErrorBoundary>,
         document.getElementById('root')
       )

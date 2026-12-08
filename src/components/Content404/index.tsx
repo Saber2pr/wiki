@@ -23,7 +23,7 @@ export const getContent404List = (): Content404Item[] => {
 export const Content404: React.FC<Content404Props> = ({ list }) => {
   useEffect(() => {
     if (list.length === 1 && list[0]?.exact !== false) {
-      location.replace(list[0].path)
+      window.location.replace(list[0].path + window.location.search + window.location.hash)
     }
   }, [list])
 

@@ -1,5 +1,6 @@
 export const parseWikiLeaf = (title = '') => {
-  const match = title.match(/^(.*):(\d+(?:\/\d+)*)(?::([^:]+))?$/)
+  const match = title.match(/^(.*):(\d+(?:\/\d+)*):@([^:]+)$/)
+    || title.match(/^(.*):(\d+(?:\/\d+)*)(?::([^:]+))?$/)
   if (match) return { name: match[1], href: match[2], nav: match[3] || 'posts' }
   // Preserve the legacy shape for standalone app data that is not a wiki route.
   const [name, href, nav = 'posts'] = title.split(':')
