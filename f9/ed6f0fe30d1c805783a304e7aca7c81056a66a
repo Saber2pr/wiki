@@ -1,0 +1,37 @@
+src/utils/parseWikiLeaf.ts
+  s_1cae13d6ddc4e7::t_c5ff1ec068cc58 2-3
+src/components/markdown/katex-mark.tsx
+  s_1cae13d6ddc4e7::t_30f98bdb437f08 10-11,31
+src/utils/wikiNotFound.ts
+  s_1cae13d6ddc4e7::t_c5ff1ec068cc58 19,33,38-39
+src/components/Content404/index.tsx
+  s_1cae13d6ddc4e7::t_e3d69ba1e53e2f 26
+src/components/markdown/index.tsx
+  s_1cae13d6ddc4e7::t_30f98bdb437f08 9,37
+src/utils/parseTree.ts
+  s_1cae13d6ddc4e7::t_c5ff1ec068cc58 6,9-13
+src/wiki.tsx
+  s_1cae13d6ddc4e7::t_30f98bdb437f08 182
+  s_1cae13d6ddc4e7::t_c5ff1ec068cc58 23,64,109,207
+src/utils/wikiHeadingIds.ts
+  s_1cae13d6ddc4e7::t_30f98bdb437f08 1-17
+scripts/test-wiki-integration.cjs
+  s_1cae13d6ddc4e7::t_e3d69ba1e53e2f 105-116
+  s_1cae13d6ddc4e7::t_27a0950538279e 76-104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f9ed6f0fe30d1c805783a304e7aca7c81056a66a",
+  "prompts": {},
+  "sessions": {
+    "s_1cae13d6ddc4e7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2356e-9ca5-7732-9d4e-c339be8d2c8a",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "muhai <muhai.li@tuya.com>"
+    }
+  }
+}
