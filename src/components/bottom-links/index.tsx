@@ -31,16 +31,17 @@ const getLinkData = async () => {
 }
 
 export const BottomLinks: React.FC<BottomLinksProps> = ({}) => {
-  const data = useAsync(getLinkData, {} as LinkData)
+  const snapshot = origin.isWiki ? window.__bottomLinks as LinkData | undefined : undefined
+  const data = useAsync(() => snapshot !== undefined ? Promise.resolve(snapshot) : getLinkData(), snapshot || {} as LinkData)
 
   const categoryList = Object.keys(data || {})
 
   return (
-    <div className="sitebottom-links">
+    <div className={`sitebottom-links${origin.isWiki ? ' wiki-bottom-links' : ''}`}>
       <div className="sitebottom-links_content">
         <div
-          className="sitebottom-links-head"
-          style={{
+          className={`sitebottom-links-head${origin.isWiki && !categoryList.length ? ' sitebottom-links-head-empty' : ''}`}
+          style={origin.isWiki ? undefined : {
             width: checkIsMob()
               ? '100%'
               : categoryList.length > 0
@@ -49,14 +50,14 @@ export const BottomLinks: React.FC<BottomLinksProps> = ({}) => {
           }}
         >
           <span>
-            Copyright © {new Date().getFullYear()} {window.__copyrightName || origin.userId}
+            Copyright © {(origin.isWiki && window.__copyrightYear) || new Date().getFullYear()} {window.__copyrightName || origin.userId}
           </span>
         </div>
         <div className="sitebottom-block">
           <div className="container">
             {categoryList.map(category => {
               return (
-                <div className="column">
+                <div className="column" key={category}>
                   <div className="sitebottom-block-title">{category}</div>
                   <ul className="sitebottom-block-list">
                     {getArray(data[category]).map(item => (
@@ -66,6 +67,7 @@ export const BottomLinks: React.FC<BottomLinksProps> = ({}) => {
                       >
                         <a
                           referrerPolicy="no-referrer"
+                          rel="noopener noreferrer"
                           href={item.href}
                           target="_blank"
                           className="sitebottom-block-list-item-link"

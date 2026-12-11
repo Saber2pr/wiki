@@ -199,14 +199,21 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
 
     const [main_ref, btn_ref, switchIsHide, isShow] = useAsideHidable(ref)
 
+    const isRssReading = origin.isWiki && window.__isArticle === true
+      && new URLSearchParams(getQuery()).get('from') === 'rss'
     const selectFullWin = () => {
       select()
+      if (origin.isWiki) document.documentElement.classList.toggle('wiki-rss-reading', isRssReading && isFullWin.current)
       if (isFullWin.current) {
         switchIsHide(true)
       } else {
         switchIsHide(false)
       }
     }
+
+    useEffect(() => {
+      if (isRssReading && !isFullWin.current) selectFullWin()
+    }, [isRssReading])
 
     const search = getQuery()
     const isPlainBlog = search.includes('plain-blog')

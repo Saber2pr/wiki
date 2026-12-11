@@ -1,0 +1,10 @@
+// The builder adds this class in <head>, before either static or React content paints.
+html.wiki-rss-reading {
+  #root > header, #root > footer, .Blog-Aside, .Blog-Aside-Btn, .AniBtn { display: none !important; }
+  #root > .main { margin-top: 0 !important; }
+  .FullWinBtn { display: block !important; z-index: 1001; }
+  .Blog-Main { width: 80% !important; margin: 0 auto !important; transition: none; }
+}
+@media screen and (max-width: 740px) {
+  html.wiki-rss-reading .Blog-Main { width: 100% !important; }
+}
