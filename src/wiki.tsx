@@ -4,9 +4,10 @@ import './style/animation.less'
 import './style/shadow.less'
 import './style/components.less'
 import './app.less'
+import './style/rss-reading.less'
 import 'nprogress/nprogress.css'
 
-import React, { useEffect, useMemo } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo } from 'react'
 import ReactDOM from 'react-dom'
 
 import { ErrorBoundary, SearchInput, Themer } from './components'
@@ -82,10 +83,17 @@ export const App = ({ blogTree }: App) => {
       disableClassName: 'FullWinBtn iconfont icon-fullwin-disable',
     })
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const pre = document.getElementById('root-pre')
     if (pre) {
+      const scrollTop = pre.scrollTop
+      const oldFooter = pre.querySelector('footer')?.getBoundingClientRect()
+      const preserveFooter = scrollTop > 0 && oldFooter && oldFooter.top < innerHeight && oldFooter.bottom > 0
       pre.remove()
+      if (scrollTop > 0) {
+        const footer = footer_ref.current?.getBoundingClientRect()
+        window.scrollTo(0, preserveFooter && footer ? window.scrollY + footer.top - oldFooter.top : scrollTop)
+      }
     }
   }, [])
 
@@ -150,6 +158,8 @@ declare global {
     __backgroundImage
     __i18nConfig
     __expandAllMenu
+    __bottomLinks?: Record<string, { name: string; href: string }[]>
+    __copyrightYear?: number
     __buttomlinksUri
     __navlist?: string[]
     __navFirst?: Record<string, string>
@@ -168,6 +178,9 @@ declare global {
 const createWiki = (repo: string) => {
   origin.repo = repo
   origin.isWiki = true
+  if (window.__isArticle === true && new URLSearchParams(location.search).get('from') === 'rss') {
+    document.documentElement.classList.add('wiki-rss-reading')
+  }
   const current = getCurrentLang()
   i18n.setLocal(current.lang || 'en')
 

@@ -56,3 +56,11 @@ MIT
 
 > Author: saber2pr
 
+
+### RSS 阅读模式与静态底部
+
+wiki-builder 会把构建时的底部分类链接和版权年份注入为 `window.__bottomLinks`、`window.__copyrightYear`。wiki 首次渲染直接使用该快照，避免底部先空白再展开；旧 builder 未提供快照时，继续请求 `__buttomlinksUri`。静态底部滚动位置在接管时尽量保留。
+
+wiki 文章（`__isArticle === true`）的 URL 包含 `from=rss` 时默认启用 fullwin：隐藏顶部、底部及目录，移动端也可点击全屏按钮退出。首页、生成的 404 和 standalone 模式忽略该参数。builder 首屏通过同名 CSS class 提前使用阅读布局，wiki 接管后等待 DOM 引用就绪再初始化既有全屏 API；RSS item GUID 与页面 canonical 继续使用不带来源参数的地址。
+
+需要先合并 wiki 前端改动并手动运行 Build Wiki，再使用更新后的 wiki-builder 构建博客。无需手工提交 release 产物。
