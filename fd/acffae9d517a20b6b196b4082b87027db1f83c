@@ -1,0 +1,35 @@
+src/wiki.tsx
+  s_1cae13d6ddc4e7::t_ac090af4772f25 7
+  s_1cae13d6ddc4e7::t_aee6d2ffb42639 181-183
+  s_1cae13d6ddc4e7::t_189982d5496d46 10,86,89-91,93-96,161-162
+src/pages/blog/index.tsx
+  s_1cae13d6ddc4e7::t_ac090af4772f25 202-203,206,215-216
+  s_1cae13d6ddc4e7::t_aee6d2ffb42639 214
+  s_1cae13d6ddc4e7::t_6d608c69f69a67 217
+src/style/rss-reading.less
+  s_1cae13d6ddc4e7::t_ac090af4772f25 1-10
+src/components/bottom-links/index.tsx
+  s_1cae13d6ddc4e7::t_ac090af4772f25 34-35,44,53,60,70
+  s_1cae13d6ddc4e7::t_81a6af5ee05474 40,43
+ReadMe.md
+  s_1cae13d6ddc4e7::t_0cae04012bb2ff 59-66
+src/components/bottom-links/style.less
+  s_1cae13d6ddc4e7::t_ac090af4772f25 10
+  s_1cae13d6ddc4e7::t_5731a2e9ecbcb6 60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fdacffae9d517a20b6b196b4082b87027db1f83c",
+  "prompts": {},
+  "sessions": {
+    "s_1cae13d6ddc4e7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2356e-9ca5-7732-9d4e-c339be8d2c8a",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "muhai <muhai.li@tuya.com>"
+    }
+  }
+}
