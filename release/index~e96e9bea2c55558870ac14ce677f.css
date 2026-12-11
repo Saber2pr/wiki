@@ -664,6 +664,31 @@ body {
   opacity: 0;
 }
 
+html.wiki-rss-reading #root > header,
+html.wiki-rss-reading #root > footer,
+html.wiki-rss-reading .Blog-Aside,
+html.wiki-rss-reading .Blog-Aside-Btn,
+html.wiki-rss-reading .AniBtn {
+  display: none !important;
+}
+html.wiki-rss-reading #root > .main {
+  margin-top: 0 !important;
+}
+html.wiki-rss-reading .FullWinBtn {
+  display: block !important;
+  z-index: 1001;
+}
+html.wiki-rss-reading .Blog-Main {
+  width: 80% !important;
+  margin: 0 auto !important;
+  transition: none;
+}
+@media screen and (max-width: 740px) {
+  html.wiki-rss-reading .Blog-Main {
+    width: 100% !important;
+  }
+}
+
 /* Make clicks pass-through */
 #nprogress {
   pointer-events: none;
@@ -2046,6 +2071,9 @@ body {
   text-align: center;
   padding-right: 48px;
 }
+.sitebottom-links-head-empty {
+  width: 100%;
+}
 .sitebottom-block {
   flex-grow: 1;
   order: 2;
@@ -2085,6 +2113,9 @@ body {
   color: #61dafb;
 }
 @media screen and (max-width: 740px) {
+  .wiki-bottom-links .sitebottom-links-head {
+    padding-right: 0;
+  }
   .sitebottom-links_content {
     flex-direction: column;
     padding-right: 40px;
