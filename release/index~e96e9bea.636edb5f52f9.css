@@ -783,6 +783,7 @@ html.wiki-rss-reading .Blog-Wiki .Blog-Main {
   margin: 2em 0;
 }
 .Blog-Wiki .Blog-Wiki-Date {
+  margin: 1.5rem 0 0.75rem;
   color: #74808b;
   line-height: 1.6;
   font-size: 0.8125rem;
@@ -885,6 +886,14 @@ html.wiki-rss-reading .Blog-Wiki .Blog-Main {
 .Blog-Wiki .ScrollToTop:focus-visible {
   outline: 2px solid #48bddc;
   outline-offset: 3px;
+}
+.footer-wiki {
+  margin-top: 4rem;
+}
+@media screen and (max-width: 740px) {
+  .footer-wiki {
+    margin-top: 2rem;
+  }
 }
 @media screen and (max-width: 740px) {
   .Blog-Wiki .Blog-Main {
