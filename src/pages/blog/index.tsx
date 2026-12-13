@@ -245,6 +245,10 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
                 ) : (
                   <WikiBody aria-labelledby="wiki-page-title">
                     <h1 id="wiki-page-title" className="Blog-Main-Title">{window.__title}</h1>
+                    <div className="Blog-Main-Content">
+                      <Markdown>{decodeURIComponent(window.__blog)}</Markdown>
+                      {content404List.length > 0 && <Content404 list={content404List} />}
+                    </div>
                     {(window.__publishedTime || window.__modifiedTime) ? (
                       <p className="Blog-Wiki-Date">
                         {window.__publishedTime && <>
@@ -262,10 +266,6 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
                         {timeDeltaFromNow(window.__updateTime * 1000)}
                       </p>
                     )}
-                    <div className="Blog-Main-Content">
-                      <Markdown>{decodeURIComponent(window.__blog)}</Markdown>
-                      {content404List.length > 0 && <Content404 list={content404List} />}
-                    </div>
                   </WikiBody>
                 )}
                 {window.__adsSlotHtml && (
