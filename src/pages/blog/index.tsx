@@ -361,7 +361,13 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
           }}
         />
         {isShow || <ScrollToTop />}
-        {<i {...selectProps()} ref={fullwinBtn_ref} onClick={selectFullWin} />}
+        {origin.isWiki ? <button {...selectProps()} type="button"
+          ref={fullwinBtn_ref as React.Ref<HTMLButtonElement>} onClick={selectFullWin}
+          aria-label={chineseDates ? '切换全屏阅读' : 'Toggle fullscreen reading'}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5" />
+          </svg>
+        </button> : <i {...selectProps()} ref={fullwinBtn_ref} onClick={selectFullWin} />}
         <div
           ref={el => {
             if (el) {

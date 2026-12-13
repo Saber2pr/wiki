@@ -1,3 +1,4 @@
+import { origin } from '../config'
 import { Dispatcher } from '../utils/event'
 import { getStyleConfiger } from './getStyleConfiger'
 import { themeStyle, ThemeStyleType } from './styles'
@@ -7,6 +8,7 @@ let currentType: ThemeStyleType = 'light'
 export const getCurrentThemeType = () => currentType
 
 export const selectTheme = (type: ThemeStyleType) => {
+  if (origin.isWiki) document.documentElement.dataset.wikiTheme = type
   const styleConfiger = getStyleConfiger()
   styleConfiger.href = themeStyle[type]
   currentType = type

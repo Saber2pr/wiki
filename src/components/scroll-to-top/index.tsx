@@ -3,6 +3,7 @@ import './style.less'
 import React, { useState } from 'react'
 
 import { useEvent } from '../../hooks'
+import { origin } from '../../config'
 import { Icon } from '../../iconfont'
 import { throttle } from '../../utils'
 
@@ -19,9 +20,12 @@ const useNeedToTop = () => {
 
 export const ScrollToTop = ({  }: ScrollToTop) => {
   const needToTop = useNeedToTop()
+  const Element = origin.isWiki ? 'button' : 'div'
   if (needToTop) {
     return (
-      <div
+      <Element
+        type={origin.isWiki ? 'button' : undefined}
+        aria-label={origin.isWiki ? (document.documentElement.lang.startsWith('zh') ? '回到顶部' : 'Back to top') : undefined}
         className="ScrollToTop"
         onClick={() => {
           document.documentElement.scrollTo({
@@ -31,7 +35,7 @@ export const ScrollToTop = ({  }: ScrollToTop) => {
         }}
       >
         <Icon.Top />
-      </div>
+      </Element>
     )
   }
 
