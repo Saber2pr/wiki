@@ -11,7 +11,7 @@ const load = (relative, window, imports = {}) => {
   const { outputText } = ts.transpileModule(source, { fileName: file, compilerOptions: {
     module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React,
   } })
-  const context = { exports: {}, window, document: window.document, require: name => imports[name] || {} }
+  const context = { exports: {}, window, document: window.document, __WIKI_BUILD__: (imports['../../config'] || imports['../config'])?.origin?.isWiki === true, require: name => imports[name] || {} }
   vm.runInNewContext(outputText, context)
   return context.exports
 }
@@ -222,4 +222,24 @@ test('wiki viewport reacts to the first rapid breakpoint crossing and removes it
   assert.equal(mobile, 1)
   assert.equal(desktop, 1)
   cleanup(); assert.equal(removed, true)
+})
+
+
+test('wiki fallback recognizes Mermaid fences while standalone keeps its original code renderer', () => {
+  for (const isWiki of [true, false]) {
+    const CodeBlock = () => null
+    const react = { createElement: (type, props, ...children) => ({ type, props: { ...props, children } }), lazy: () => () => null }
+    const { Markdown } = load('components/markdown/renderer.tsx', {}, {
+      react: { default: react }, 'react-markdown': { default: 'Markdown' },
+      '../../config': { origin: { isWiki } },
+      '../../hooks/useWikiFragment': { useWikiFragment: () => {} },
+      '../codeblock': { CodeBlock }, './wiki-mermaid-block': { WikiMermaidBlock: 'Mermaid' },
+    })
+    const code = Markdown({ children: 'text' }).props.components.code
+    if (isWiki) {
+      assert.equal(code({ className: 'language-mermaid', children: 'flowchart LR' }).type, 'Mermaid')
+      assert.equal(code({ className: 'language-mermaid-extra', children: 'text' }).type, CodeBlock)
+      assert.equal(code({ className: 'language-typescript', children: 'const x = 1' }).type, CodeBlock)
+    } else assert.equal(code, CodeBlock)
+  }
 })
