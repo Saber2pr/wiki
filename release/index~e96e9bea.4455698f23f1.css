@@ -1318,6 +1318,15 @@ html[data-wiki-theme="dark"] .Blog-Wiki .FullWinBtn {
   color: red;
 }
 
+.Blog-Giscus {
+  min-height: 160px;
+  margin-top: 2rem;
+  scroll-margin-top: 4rem;
+}
+.Blog-Giscus-Host {
+  min-height: 160px;
+}
+
 .time-message {
   color: #d5d5d7;
   animation: fadeOut linear 3s;
