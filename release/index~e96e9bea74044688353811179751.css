@@ -678,15 +678,47 @@ html.wiki-rss-reading .FullWinBtn {
   display: block !important;
   z-index: 1001;
 }
-html.wiki-rss-reading .Blog-Main {
-  width: 80% !important;
+
+.Blog-Wiki .Blog-Main {
+  min-width: 0;
+}
+.Blog-Wiki .Blog-Wiki-Body {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+.Blog-Wiki .Blog-Wiki-Body > .Blog-Main-Title {
+  margin-left: 0;
+  margin-right: 0;
+}
+.Blog-Wiki .Blog-Wiki-Body > .Blog-Main-Content {
+  max-width: none;
+  margin: 1rem 0;
+  padding: 0;
+}
+.Blog-Wiki .Blog-Wiki-Body > .Blog-Wiki-Date {
+  margin-left: 0;
+  margin-right: 0;
+}
+html.wiki-fullwin .Blog-Wiki .Blog-Aside,
+html.wiki-rss-reading .Blog-Wiki .Blog-Aside,
+html.wiki-fullwin .Blog-Wiki .Blog-Aside-Btn,
+html.wiki-rss-reading .Blog-Wiki .Blog-Aside-Btn,
+html.wiki-fullwin .Blog-Wiki .AniBtn,
+html.wiki-rss-reading .Blog-Wiki .AniBtn {
+  display: none !important;
+}
+html.wiki-fullwin .Blog-Wiki,
+html.wiki-rss-reading .Blog-Wiki {
+  margin: 0;
+}
+html.wiki-fullwin .Blog-Wiki .Blog-Main,
+html.wiki-rss-reading .Blog-Wiki .Blog-Main {
+  width: 100% !important;
   margin: 0 auto !important;
   transition: none;
-}
-@media screen and (max-width: 740px) {
-  html.wiki-rss-reading .Blog-Main {
-    width: 100% !important;
-  }
 }
 
 /* Make clicks pass-through */
