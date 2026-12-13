@@ -203,7 +203,10 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
       && new URLSearchParams(getQuery()).get('from') === 'rss'
     const selectFullWin = () => {
       select()
-      if (origin.isWiki) document.documentElement.classList.toggle('wiki-rss-reading', isRssReading && isFullWin.current)
+      if (origin.isWiki) {
+        document.documentElement.classList.toggle('wiki-fullwin', isFullWin.current)
+        document.documentElement.classList.toggle('wiki-rss-reading', isRssReading && isFullWin.current)
+      }
       if (isFullWin.current) {
         switchIsHide(true)
       } else {
@@ -233,7 +236,7 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
     }, [search])
 
     return (
-      <div className="Blog">
+      <div className={`Blog${origin.isWiki ? ' Blog-Wiki' : ''}`}>
         <TwoSide>
           <main className="Blog-Main" ref={main_ref}>
             {origin.isWiki ? (
@@ -243,7 +246,7 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
                     <Content404 list={content404List} />
                   </div>
                 ) : (
-                  <WikiBody aria-labelledby="wiki-page-title">
+                  <WikiBody className="Blog-Wiki-Body" aria-labelledby="wiki-page-title">
                     <h1 id="wiki-page-title" className="Blog-Main-Title">{window.__title}</h1>
                     <div className="Blog-Main-Content">
                       <Markdown>{decodeURIComponent(window.__blog)}</Markdown>

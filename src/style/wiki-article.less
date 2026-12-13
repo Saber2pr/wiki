@@ -1,0 +1,31 @@
+// Keep this reading column aligned with wiki-builder's .ssr-reading-column.
+.Blog-Wiki {
+  .Blog-Main { min-width: 0; }
+  .Blog-Wiki-Body {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 1rem;
+
+    > .Blog-Main-Title { margin-left: 0; margin-right: 0; }
+    > .Blog-Main-Content {
+      max-width: none;
+      margin: 1rem 0;
+      padding: 0;
+    }
+    > .Blog-Wiki-Date { margin-left: 0; margin-right: 0; }
+  }
+}
+
+// Fullwin should remove the sidebar gutter and the old 80% inner shrink.
+// The shared reading column alone limits line length on wide screens.
+html.wiki-fullwin, html.wiki-rss-reading {
+  .Blog-Wiki .Blog-Aside, .Blog-Wiki .Blog-Aside-Btn, .Blog-Wiki .AniBtn { display: none !important; }
+  .Blog-Wiki { margin: 0; }
+  .Blog-Wiki .Blog-Main {
+    width: 100% !important;
+    margin: 0 auto !important;
+    transition: none;
+  }
+}
