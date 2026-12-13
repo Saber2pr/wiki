@@ -1534,6 +1534,11 @@ html.wiki-rss-reading .Blog-Main {
   border-radius: 4px;
   /* 圆角效果 */
 }
+.Blog-Wiki-Date {
+  margin: 1rem 1rem 0;
+  color: #6d6d6d;
+  font-size: 0.875rem;
+}
 .Blog .blog_table_wrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -1609,7 +1614,7 @@ html.wiki-rss-reading .Blog-Main {
 }
 .Blog-Main-Content {
   max-width: 760px;
-  margin: 1rem;
+  margin: 1rem auto;
   padding: 1rem;
   font-size: 18px;
   line-height: 1.8;
