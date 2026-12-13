@@ -1,0 +1,28 @@
+src/style/wiki-article.less
+  s_1cae13d6ddc4e7::t_1c660590e6f53d 192
+  s_1cae13d6ddc4e7::t_a9cf33ac4bc13c 160-191,193-198
+ReadMe.md
+  s_1cae13d6ddc4e7::t_683330815f79b6 64,115-123
+src/hooks/useFullWindow.ts
+  s_1cae13d6ddc4e7::t_4ca6600fa9f89b 43,52
+src/pages/blog/index.tsx
+  s_1cae13d6ddc4e7::t_56d29354c750ee 114-117,204,209,218-222,248,314-320
+src/style/rss-reading.less
+  s_1cae13d6ddc4e7::t_85d86f72c84326 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a267298c7ca7336e06c7349fbcc585a71da5efd8",
+  "prompts": {},
+  "sessions": {
+    "s_1cae13d6ddc4e7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2356e-9ca5-7732-9d4e-c339be8d2c8a",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "muhai <muhai.li@tuya.com>"
+    }
+  }
+}
