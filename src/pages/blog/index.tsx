@@ -111,7 +111,10 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
     const isOpen = useRef(false)
     const aniBtnRef = useRef<{ close: Function }>()
     const [ref, open, close] = useAniLayout()
-    const isMobile = useIsMobile(close, open)
+    const isMobile = useIsMobile(origin.isWiki ? () => {
+      isOpen.current = close(false)
+      aniBtnRef.current?.close()
+    } : close, open)
 
     const getLastModified = (href: string): string =>
       findNodeByPath(href, tree)?.['LastModified'] || ''
@@ -198,10 +201,12 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
     }, [] as JSX.Element[])
 
     const [main_ref, btn_ref, switchIsHide, isShow] = useAsideHidable(ref)
+    const beforeFullWinAside = useRef(true)
 
     const isRssReading = origin.isWiki && window.__isArticle === true
       && new URLSearchParams(getQuery()).get('from') === 'rss'
     const selectFullWin = () => {
+      if (origin.isWiki && !isFullWin.current) beforeFullWinAside.current = isShow
       select()
       if (origin.isWiki) {
         document.documentElement.classList.toggle('wiki-fullwin', isFullWin.current)
@@ -210,7 +215,11 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
       if (isFullWin.current) {
         switchIsHide(true)
       } else {
-        switchIsHide(false)
+        switchIsHide(origin.isWiki ? !beforeFullWinAside.current : false)
+      }
+      if (origin.isWiki && isMobile()) {
+        isOpen.current = close(false)
+        aniBtnRef.current?.close()
       }
     }
 
@@ -236,7 +245,7 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
     }, [search])
 
     return (
-      <div className={`Blog${origin.isWiki ? ' Blog-Wiki' : ''}`}>
+      <div className={`Blog${origin.isWiki ? ` Blog-Wiki${isShow ? '' : ' Blog-Wiki-AsideCollapsed'}` : ''}`}>
         <TwoSide>
           <main className="Blog-Main" ref={main_ref}>
             {origin.isWiki ? (
@@ -302,6 +311,13 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
             <div
               ref={btn_ref}
               className="Blog-Aside-Btn"
+              role={origin.isWiki ? 'button' : undefined}
+              tabIndex={origin.isWiki ? 0 : undefined}
+              aria-label={origin.isWiki ? (chineseDates ? (isShow ? '收起目录' : '展开目录') : (isShow ? 'Collapse navigation' : 'Expand navigation')) : undefined}
+              aria-expanded={origin.isWiki ? isShow : undefined}
+              onKeyDown={origin.isWiki ? event => {
+                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); switchIsHide() }
+              } : undefined}
               onClick={() => switchIsHide()}
             >
               {Icon.TreeBtn(isShow, '-90deg', '90deg', 'rotate')}
