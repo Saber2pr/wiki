@@ -8,6 +8,7 @@ import { Link, NavLink, Route, Switch } from '@saber2pr/react-router'
 import {
   AniBtn,
   ErrorBack,
+  BlogGiscus,
   LazyCom,
   Loading,
   NextBefore,
@@ -277,6 +278,9 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
                         {i18n.format('lastUpdate')}{' '}
                         {timeDeltaFromNow(window.__updateTime * 1000)}
                       </p>
+                    )}
+                    {window.__isArticle && window.__giscusConfig && (
+                      <BlogGiscus key={window.location.pathname} />
                     )}
                   </WikiBody>
                 )}
