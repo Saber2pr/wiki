@@ -665,10 +665,7 @@ body {
 }
 
 html.wiki-rss-reading #root > header,
-html.wiki-rss-reading #root > footer,
-html.wiki-rss-reading .Blog-Aside,
-html.wiki-rss-reading .Blog-Aside-Btn,
-html.wiki-rss-reading .AniBtn {
+html.wiki-rss-reading #root > footer {
   display: none !important;
 }
 html.wiki-rss-reading #root > .main {
@@ -702,14 +699,6 @@ html.wiki-rss-reading .FullWinBtn {
 .Blog-Wiki .Blog-Wiki-Body > .Blog-Wiki-Date {
   margin-left: 0;
   margin-right: 0;
-}
-html.wiki-fullwin .Blog-Wiki .Blog-Aside,
-html.wiki-rss-reading .Blog-Wiki .Blog-Aside,
-html.wiki-fullwin .Blog-Wiki .Blog-Aside-Btn,
-html.wiki-rss-reading .Blog-Wiki .Blog-Aside-Btn,
-html.wiki-fullwin .Blog-Wiki .AniBtn,
-html.wiki-rss-reading .Blog-Wiki .AniBtn {
-  display: none !important;
 }
 html.wiki-fullwin .Blog-Wiki,
 html.wiki-rss-reading .Blog-Wiki {
@@ -944,6 +933,73 @@ html[data-wiki-theme="dark"] .Blog-Wiki .FullWinBtn {
   background: #1b2730;
   border-color: #384b58;
   color: #b4c0cb;
+}
+@media screen and (min-width: 741px) {
+  .Blog-Wiki-AsideCollapsed .Blog-Aside {
+    overflow: visible;
+    border-left-width: 0;
+  }
+  .Blog-Wiki-AsideCollapsed .Blog-Aside-Content {
+    display: none;
+  }
+  html.wiki-fullwin .Blog-Wiki .Blog-Aside,
+  html.wiki-rss-reading .Blog-Wiki .Blog-Aside {
+    display: block !important;
+    top: 0;
+    right: 0;
+    width: 30% !important;
+    height: 100vh;
+    height: 100dvh;
+  }
+  html.wiki-fullwin .Blog-Wiki .Blog-Aside-Btn,
+  html.wiki-rss-reading .Blog-Wiki .Blog-Aside-Btn {
+    display: block !important;
+    top: 50%;
+    right: 30% !important;
+    margin-left: 0;
+  }
+  html.wiki-fullwin .Blog-Wiki .Blog-Main,
+  html.wiki-rss-reading .Blog-Wiki .Blog-Main {
+    width: 70% !important;
+    margin: 0 !important;
+  }
+  html.wiki-fullwin .Blog-Wiki-AsideCollapsed .Blog-Aside,
+  html.wiki-rss-reading .Blog-Wiki-AsideCollapsed .Blog-Aside {
+    width: 0 !important;
+  }
+  html.wiki-fullwin .Blog-Wiki-AsideCollapsed .Blog-Aside-Btn,
+  html.wiki-rss-reading .Blog-Wiki-AsideCollapsed .Blog-Aside-Btn {
+    right: 0 !important;
+  }
+  html.wiki-fullwin .Blog-Wiki-AsideCollapsed .Blog-Main,
+  html.wiki-rss-reading .Blog-Wiki-AsideCollapsed .Blog-Main {
+    width: 100% !important;
+    margin: 0 auto !important;
+  }
+}
+@media screen and (max-width: 740px) {
+  .Blog-Wiki .AniBtn {
+    display: block;
+  }
+  .Blog-Wiki .Blog-Aside {
+    width: 100% !important;
+  }
+  .Blog-Wiki .ScrollToTop {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+  html.wiki-fullwin .Blog-Wiki .Blog-Aside,
+  html.wiki-rss-reading .Blog-Wiki .Blog-Aside {
+    top: 0;
+    right: 0;
+    width: 100% !important;
+    padding-top: 0;
+    height: 100vh;
+    height: 100dvh;
+  }
+}
+.Blog-Wiki .Blog-Aside-Btn:focus-visible {
+  outline: 2px solid #48bddc;
+  outline-offset: -2px;
 }
 
 /* Make clicks pass-through */
