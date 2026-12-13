@@ -64,3 +64,9 @@ wiki-builder 会把构建时的底部分类链接和版权年份注入为 `windo
 wiki 文章（`__isArticle === true`）的 URL 包含 `from=rss` 时默认启用 fullwin：隐藏顶部、底部及目录，移动端也可点击全屏按钮退出。首页、生成的 404 和 standalone 模式忽略该参数。builder 首屏通过同名 CSS class 提前使用阅读布局，wiki 接管后等待 DOM 引用就绪再初始化既有全屏 API；RSS item GUID 与页面 canonical 继续使用不带来源参数的地址。
 
 需要先合并 wiki 前端改动并手动运行 Build Wiki，再使用更新后的 wiki-builder 构建博客。无需手工提交 release 产物。
+
+### 文章阅读列布局
+
+wiki 的标题、正文和文末日期统一放在 `.Blog-Wiki-Body` 阅读列：最大外宽 1120px（含左右各 1rem 内边距），窄屏自动占满可用宽度。正文不再单独做 760px 限宽和居中，避免标题仍靠外层左边而正文向内缩。桌面正文 18px、移动正文 17px 及现有行距保持不变。
+
+普通模式保留右侧目录布局；手动 fullwin 和 RSS 阅读模式移除 `.Blog` 外层页边距及旧的 80% 收窄，统一由阅读列控制行长。`.wiki-fullwin` 仅用于 wiki 的手动全屏布局；退出时恢复普通布局。wiki-builder 的 `.ssr-reading-column` 使用相同宽度和内边距，修改时应同步。

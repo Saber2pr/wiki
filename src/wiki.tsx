@@ -5,6 +5,7 @@ import './style/shadow.less'
 import './style/components.less'
 import './app.less'
 import './style/rss-reading.less'
+import './style/wiki-article.less'
 import 'nprogress/nprogress.css'
 
 import React, { useEffect, useLayoutEffect, useMemo } from 'react'
