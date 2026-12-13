@@ -204,6 +204,19 @@ test('wiki dates render after the article content', () => {
   )
 })
 
+test('Giscus is article-only, follows dates, and uses the fixed client endpoint', () => {
+  const blog = fs.readFileSync(path.join(__dirname, '../src/pages/blog/index.tsx'), 'utf8')
+  assert.match(
+    blog,
+    /className="Blog-Wiki-Date"[^]*?window\.__isArticle && window\.__giscusConfig[^]*?<BlogGiscus/,
+  )
+  const source = fs.readFileSync(path.join(__dirname, '../src/components/giscus/index.tsx'), 'utf8')
+  assert.match(source, /script\.src = 'https:\/\/giscus\.app\/client\.js'/)
+  assert.match(source, /script\.crossOrigin = 'anonymous'/)
+  assert.match(source, /data-wiki-theme/)
+  assert.match(source, /host\.replaceChildren\(\)/)
+})
+
 
 test('wiki viewport reacts to the first rapid breakpoint crossing and removes its listener', () => {
   let matches = false, listener, removed = false, mobile = 0, desktop = 0, cleanup;

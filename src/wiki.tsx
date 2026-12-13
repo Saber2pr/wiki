@@ -177,6 +177,20 @@ declare global {
     __publishedTime?: string
     __modifiedTime?: string
     __copyrightName?: string
+    __giscusConfig?: {
+      repo: string
+      repoId: string
+      category: string
+      categoryId: string
+      mapping: string
+      strict: string
+      reactionsEnabled: string
+      emitMetadata: string
+      inputPosition: string
+      theme: string
+      lang: string
+      loading: string
+    }
   }
 }
 
