@@ -188,3 +188,9 @@ test('wiki Markdown preserves external md URLs while standalone behavior stays u
   origin.isWiki = false
   assert.equal(renderLink(), 'https://example.com/README')
 })
+
+test('long-form reading typography stays readable on desktop and mobile', () => {
+  const style = fs.readFileSync(path.join(__dirname, '../src/pages/blog/style.less'), 'utf8')
+  assert.match(style, /&-Content\s*\{[^}]*max-width: 760px;[^}]*font-size: 18px;[^}]*line-height: 1\.8;/s)
+  assert.match(style, /@media screen and \(max-width: 740px\)[\s\S]*?&-Content\s*\{[^}]*max-width: none;[^}]*font-size: 17px;[^}]*line-height: 1\.85;/)
+})
