@@ -82,3 +82,11 @@ AdSense 显式广告位在接近视口时请求共享加载器，并预留至少
 本地与 `88d978e8` 基线对比，HTML 引用的首屏 JS 合计从 985,883 / gzip 288,434 字节降至 309,132 / gzip 84,104 字节，gzip 减少约 71%。此数据来自构建产物，不代表线上 LCP；公式和可见代码会额外加载异步资源。相同源码重复构建的 JS/CSS 文件名及 SHA-256 一致。
 
 已验证 `yarn test:wiki`（20 项）、`yarn build:wiki`、standalone 生产构建，以及实际浏览器中的节点复用、延迟高亮、复制、表格、数学公式、导航、RSS 阅读模式和 404。跨仓库浏览器回归脚本位于 wiki-builder 的 `scripts/verify-reading-browser.js`，通过 `WIKI_TEMPLATE_TAR` 指向本仓库生成的压缩包运行。
+
+### Wiki 阅读样式
+
+保留深灰顶栏与青色强调色，wiki 单独统一标题、引用、行内代码和目录层次：桌面正文 18px、移动正文 17px 保持不变；引用使用正文正体与浅青边线；长标题按正常单词边界换行，超长单词才允许断开。目录使用较轻字重和浅色选中背景。浮动目录、返回顶部与全屏工具统一为小圆角按钮，wiki 模式提供原生 button 的键盘操作与可访问名称。
+
+wiki 的宽度断点统一为 740px，通过 matchMedia 监听首次及快速跨断点切换，并取消正文列宽动画；移动端始终占满可用宽度。standalone 保留原布局逻辑。深色主题通过 `data-wiki-theme` 同步色板，builder 静态 HTML 在 React 加载前读取已有主题偏好。
+
+标题、引用、目录和深色配色的静态样式需与 wiki-builder 的 `reading-style.js` 同步；修改后执行两端构建及 `verify-reading-browser.js` 检查接管几何位置与响应式行为。本次不增加字体、UI 库或图片资源。

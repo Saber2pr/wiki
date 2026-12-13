@@ -11,7 +11,7 @@ const load = (relative, window, imports = {}) => {
   const { outputText } = ts.transpileModule(source, { fileName: file, compilerOptions: {
     module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React,
   } })
-  const context = { exports: {}, window, require: name => imports[name] || {} }
+  const context = { exports: {}, window, document: window.document, require: name => imports[name] || {} }
   vm.runInNewContext(outputText, context)
   return context.exports
 }
@@ -202,4 +202,24 @@ test('wiki dates render after the article content', () => {
     blog,
     /<h1 id="wiki-page-title"[^]*?<div className="Blog-Main-Content">[^]*?<Markdown>[^]*?<\/div>[^]*?className="Blog-Wiki-Date"/,
   )
+})
+
+
+test('wiki viewport reacts to the first rapid breakpoint crossing and removes its listener', () => {
+  let matches = false, listener, removed = false, mobile = 0, desktop = 0, cleanup;
+  const media = { get matches() { return matches }, addEventListener(event, callback) {
+    assert.equal(event, 'change'); listener = callback
+  }, removeEventListener(event, callback) { removed = callback === listener } }
+  const window = { document: { documentElement: { clientWidth: 1440 } }, matchMedia(query) {
+    assert.equal(query, '(max-width: 740px)'); return media
+  } }
+  const { useIsMobile } = load('hooks/useIsMobile.ts', window, {
+    react: { useEffect(callback) { cleanup = callback() } }, '../config': { origin: { isWiki: true } },
+  })
+  useIsMobile(() => mobile++, () => desktop++)
+  matches = true; listener()
+  matches = false; listener()
+  assert.equal(mobile, 1)
+  assert.equal(desktop, 1)
+  cleanup(); assert.equal(removed, true)
 })
