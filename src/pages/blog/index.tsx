@@ -248,24 +248,24 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
                     <div className="Blog-Main-Content">
                       <Markdown>{decodeURIComponent(window.__blog)}</Markdown>
                       {content404List.length > 0 && <Content404 list={content404List} />}
-                      {(window.__publishedTime || window.__modifiedTime) ? (
-                        <p className="Blog-Main-Content-Date">
-                          {window.__publishedTime && <>
-                            {chineseDates ? '发布于 ' : 'Published '}
-                            <time dateTime={window.__publishedTime}>{window.__publishedTime.slice(0, 10)}</time>
-                          </>}
-                          {window.__modifiedTime && window.__modifiedTime !== window.__publishedTime && <>
-                            {window.__publishedTime ? ' · ' : ''}{chineseDates ? '更新于 ' : 'Updated '}
-                            <time dateTime={window.__modifiedTime}>{window.__modifiedTime.slice(0, 10)}</time>
-                          </>}
-                        </p>
-                      ) : window.__updateTime && (
-                        <p className="Blog-Main-Content-Date">
-                          {i18n.format('lastUpdate')}{' '}
-                          {timeDeltaFromNow(window.__updateTime * 1000)}
-                        </p>
-                      )}
                     </div>
+                    {(window.__publishedTime || window.__modifiedTime) ? (
+                      <p className="Blog-Wiki-Date">
+                        {window.__publishedTime && <>
+                          {chineseDates ? '发布于 ' : 'Published '}
+                          <time dateTime={window.__publishedTime}>{window.__publishedTime.slice(0, 10)}</time>
+                        </>}
+                        {window.__modifiedTime && window.__modifiedTime !== window.__publishedTime && <>
+                          {window.__publishedTime ? ' · ' : ''}{chineseDates ? '更新于 ' : 'Updated '}
+                          <time dateTime={window.__modifiedTime}>{window.__modifiedTime.slice(0, 10)}</time>
+                        </>}
+                      </p>
+                    ) : window.__updateTime && (
+                      <p className="Blog-Wiki-Date">
+                        {i18n.format('lastUpdate')}{' '}
+                        {timeDeltaFromNow(window.__updateTime * 1000)}
+                      </p>
+                    )}
                   </WikiBody>
                 )}
                 {window.__adsSlotHtml && (
