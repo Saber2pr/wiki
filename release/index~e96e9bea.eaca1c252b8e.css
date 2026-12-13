@@ -681,6 +681,7 @@ html.wiki-rss-reading .FullWinBtn {
 
 .Blog-Wiki .Blog-Main {
   min-width: 0;
+  transition: none;
 }
 .Blog-Wiki .Blog-Wiki-Body {
   box-sizing: border-box;
@@ -719,6 +720,221 @@ html.wiki-rss-reading .Blog-Wiki .Blog-Main {
   width: 100% !important;
   margin: 0 auto !important;
   transition: none;
+}
+.Blog-Wiki .Blog-Main-Title {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  margin-bottom: 1.5rem;
+}
+.Blog-Wiki .Blog-Main-Content {
+  color: #242b33;
+  overflow-wrap: anywhere;
+}
+.Blog-Wiki .Blog-Main-Content h2,
+.Blog-Wiki .Blog-Main-Content h3,
+.Blog-Wiki .Blog-Main-Content h4 {
+  line-height: 1.45;
+  font-weight: 650;
+  word-break: normal;
+}
+.Blog-Wiki .Blog-Main-Content h2 {
+  font-size: 1.4em;
+  margin: 1.8em 0 0.7em;
+}
+.Blog-Wiki .Blog-Main-Content h3 {
+  font-size: 1.15em;
+  margin: 1.6em 0 0.65em;
+}
+.Blog-Wiki .Blog-Main-Content h4 {
+  font-size: 1em;
+  margin: 1.4em 0 0.6em;
+}
+.Blog-Wiki .Blog-Main-Content h2,
+.Blog-Wiki .Blog-Main-Content h3,
+.Blog-Wiki .Blog-Main-Content h4,
+.Blog-Wiki .Blog-Main-Content [id] {
+  scroll-margin-top: 4rem;
+}
+.Blog-Wiki .Blog-Main-Content blockquote {
+  font-family: inherit;
+  font-size: 1em;
+  font-style: normal;
+  font-weight: 400;
+  color: #495663;
+  background: #f5f8fa;
+  border-left: 3px solid #6bc9e2;
+  border-radius: 0 6px 6px 0;
+  margin: 1.4em 0;
+  padding: 0.85rem 1.1rem;
+}
+.Blog-Wiki .Blog-Main-Content blockquote p {
+  margin: 0;
+}
+.Blog-Wiki .Blog-Main-Content blockquote p + p {
+  margin-top: 0.75em;
+}
+.Blog-Wiki .Blog-Main-Content :not(pre) > code {
+  font-size: 0.88em;
+  padding: 0.12em 0.35em;
+  background: #f0f4f6;
+  color: #36525e;
+  border-radius: 4px;
+}
+.Blog-Wiki .Blog-Main-Content pre {
+  overflow-wrap: normal;
+}
+.Blog-Wiki .Blog-Main-Content hr {
+  border: 0;
+  border-top: 1px solid #e4e9ed;
+  margin: 2em 0;
+}
+.Blog-Wiki .Blog-Wiki-Date {
+  color: #74808b;
+  line-height: 1.6;
+  font-size: 0.8125rem;
+}
+.Blog-Wiki .Blog-Aside {
+  background: #f6f8fa;
+  border-color: #e5eaee;
+}
+.Blog-Wiki .Blog-Aside a {
+  color: #5c6873;
+}
+.Blog-Wiki .Blog-Aside .Blog-A {
+  display: block;
+  padding: 0.2rem 0.65rem;
+  line-height: 1.65;
+  border-left: 2px solid transparent;
+  border-radius: 0 5px 5px 0;
+}
+.Blog-Wiki .Blog-Aside .Blog-A:hover {
+  background: #edf2f5;
+  color: #243b46;
+}
+.Blog-Wiki .Blog-Aside .Blog-A-Active {
+  background: #e7f5fa;
+  color: #224b5a !important;
+  border-left-color: #48bddc;
+  font-weight: 600;
+}
+.Blog-Wiki .Blog-Aside .Ul-Name {
+  font-weight: 500;
+  letter-spacing: 0;
+  color: #5c6873;
+}
+.Blog-Wiki .Blog-Aside .Ul-Name-Active {
+  color: #243b46;
+  font-weight: 600;
+}
+.Blog-Wiki .Blog-Aside .Ul-Name:hover {
+  outline: none;
+  color: #243b46;
+}
+.Blog-Wiki .Blog-Aside .Ul-Name:focus-visible {
+  outline: 2px solid #48bddc;
+}
+.Blog-Wiki .Blog-Aside-Btn {
+  background: #f6f8fa;
+  border-color: #e5eaee;
+}
+.Blog-Wiki .FullWinBtn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #dce3e8;
+  border-radius: 12px;
+  background: #fff;
+  color: #526772;
+  opacity: 1;
+  font-size: 0;
+  line-height: 0;
+  box-shadow: 0 3px 12px rgba(22, 40, 52, 0.08);
+}
+.Blog-Wiki .FullWinBtn::before {
+  display: none;
+}
+.Blog-Wiki .FullWinBtn svg {
+  vertical-align: middle;
+}
+.Blog-Wiki .AniBtn,
+.Blog-Wiki .ScrollToTop {
+  width: 44px;
+  height: 48px;
+  padding: 0;
+  right: 16px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(22, 40, 52, 0.16);
+  line-height: 48px;
+}
+.Blog-Wiki .AniBtn .AniBtn-Col,
+.Blog-Wiki .ScrollToTop .AniBtn-Col {
+  height: 48px;
+  align-items: center;
+  line-height: 1.4;
+}
+.Blog-Wiki .AniBtn i,
+.Blog-Wiki .ScrollToTop i {
+  font-size: 18px;
+}
+.Blog-Wiki .FullWinBtn:focus-visible,
+.Blog-Wiki .AniBtn:focus-visible,
+.Blog-Wiki .ScrollToTop:focus-visible {
+  outline: 2px solid #48bddc;
+  outline-offset: 3px;
+}
+@media screen and (max-width: 740px) {
+  .Blog-Wiki .Blog-Main {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  .Blog-Wiki .Blog-Main-Title {
+    font-size: 1.75rem;
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+  }
+}
+html[data-wiki-theme="dark"] #root > .main,
+html[data-wiki-theme="dark"] .Blog-Wiki .Blog-Main-Content {
+  background: #11171d;
+  color: #d5dde5;
+}
+html[data-wiki-theme="dark"] .Blog-Wiki .Blog-Main-Content blockquote,
+html[data-wiki-theme="dark"] .Blog-Wiki .Blog-Main-Content blockquote p {
+  color: #c2cdd6;
+  background: #1b2730;
+  border-color: #488da2;
+}
+html[data-wiki-theme="dark"] .Blog-Wiki .Blog-Main-Content :not(pre) > code {
+  color: #a4dfed;
+  background: #1c2a33;
+}
+html[data-wiki-theme="dark"] .Blog-Wiki .Blog-Aside {
+  background: #151e25;
+  border-color: #293640;
+}
+html[data-wiki-theme="dark"] .Blog-Wiki .Blog-Aside .Blog-A,
+html[data-wiki-theme="dark"] .Blog-Wiki .Blog-Aside .Ul-Name {
+  color: #b4c0cb;
+}
+html[data-wiki-theme="dark"] .Blog-Wiki .Blog-Aside .Blog-A:hover {
+  background: #20313b;
+  color: #d5dde5;
+}
+html[data-wiki-theme="dark"] .Blog-Wiki .Blog-Aside .Blog-A-Active {
+  background: #203b47;
+  color: #ace6f4 !important;
+}
+html[data-wiki-theme="dark"] .Blog-Wiki .Blog-Aside-Btn,
+html[data-wiki-theme="dark"] .Blog-Wiki .FullWinBtn {
+  background: #1b2730;
+  border-color: #384b58;
+  color: #b4c0cb;
 }
 
 /* Make clicks pass-through */
