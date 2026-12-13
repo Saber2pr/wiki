@@ -73,7 +73,7 @@ html.wiki-fullwin, html.wiki-rss-reading {
     pre { overflow-wrap: normal; }
     hr { border: 0; border-top: 1px solid #e4e9ed; margin: 2em 0; }
   }
-  .Blog-Wiki-Date { color: #74808b; line-height: 1.6; font-size: 0.8125rem; }
+  .Blog-Wiki-Date { margin: 1.5rem 0 0.75rem; color: #74808b; line-height: 1.6; font-size: 0.8125rem; }
   .Blog-Aside {
     background: #f6f8fa;
     border-color: #e5eaee;
@@ -138,6 +138,11 @@ html.wiki-fullwin, html.wiki-rss-reading {
     outline: 2px solid #48bddc;
     outline-offset: 3px;
   }
+}
+
+.footer-wiki { margin-top: 4rem; }
+@media screen and (max-width: 740px) {
+  .footer-wiki { margin-top: 2rem; }
 }
 @media screen and (max-width: 740px) {
   // Override legacy inline desktop widths even before React's resize effects run.
