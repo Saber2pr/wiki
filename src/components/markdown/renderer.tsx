@@ -38,7 +38,9 @@ export const Markdown: React.FC<MarkdownProps> = ({ children }) => {
       remarkPlugins={[gfm, comment]}
       rehypePlugins={origin.isWiki ? [html, wikiHeadingIds] : [html]}
       components={{
-        code: CodeBlock,
+        code: __WIKI_BUILD__ ? props => /(?:^|\s)language-mermaid(?:\s|$)/i.test(props.className || '')
+          ? React.createElement(require('./wiki-mermaid-block').WikiMermaidBlock, null, props.children)
+          : <CodeBlock {...props} /> : CodeBlock,
         table: props => {
           const { node, ...rest } = props
           return (

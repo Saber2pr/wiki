@@ -32,7 +32,9 @@ export const KatexMarkdown: React.FC<KatexMarkdownProps> = ({ children }) => {
       remarkPlugins={[gfm, comment, math]}
       rehypePlugins={origin.isWiki ? [html, rehypeKatex, wikiHeadingIds] : [html, rehypeKatex]}
       components={{
-        code: CodeBlock,
+        code: __WIKI_BUILD__ ? props => /(?:^|\s)language-mermaid(?:\s|$)/i.test(props.className || '')
+          ? React.createElement(require('./wiki-mermaid-block').WikiMermaidBlock, null, props.children)
+          : <CodeBlock {...props} /> : CodeBlock,
         table: props => {
           const { node, ...rest } = props
           return (

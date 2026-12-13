@@ -17,14 +17,23 @@ export const enhanceArticleCode = (root: HTMLElement) => {
   const disposers: Array<() => void> = []
   const blocks = Array.from(root.querySelectorAll<HTMLElement>('pre > code'))
   const highlight = async (code: HTMLElement) => {
-    if (code.dataset.wikiHighlighted) return
-    code.dataset.wikiHighlighted = 'pending'
+    if (code.dataset.wikiHighlighted || code.dataset.wikiMermaid) return
     const language = /\blanguage-([\w+#.-]+)/i.exec(code.className)?.[1]?.toLowerCase()
     if (!language) return
     try {
+      if (language === 'mermaid') {
+        code.dataset.wikiMermaid = 'pending'
+        const module = await import(/* webpackChunkName: "wiki-mermaid" */ './wiki-mermaid')
+        if (active && code.isConnected) disposers.push(module.enhanceMermaid(code.parentElement.parentElement, code.parentElement, code))
+        return
+      }
+      code.dataset.wikiHighlighted = 'pending'
       const module = await import('./wiki-highlight')
       if (active && code.isConnected) await module.highlight(code, language, () => active && code.isConnected)
-    } catch { /* Original plain code remains readable if a chunk cannot load. */ }
+    } catch {
+      if (language === 'mermaid' && active) code.dataset.wikiMermaid = 'error'
+      // Original plain code remains readable if a chunk cannot load.
+    }
   }
   const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
     for (const entry of entries) if (entry.isIntersecting) {
@@ -37,6 +46,7 @@ export const enhanceArticleCode = (root: HTMLElement) => {
     const pre = code.parentElement
     const wrapper = document.createElement('div')
     wrapper.className = 'MD2JSX-Code WikiCode'
+    if (/(?:^|\s)language-mermaid(?:\s|$)/i.test(code.className)) wrapper.classList.add('WikiMermaid')
     pre.before(wrapper)
     wrapper.appendChild(pre)
     const button = document.createElement('button')
@@ -71,6 +81,6 @@ export const enhanceArticleCode = (root: HTMLElement) => {
   return () => {
     active = false
     observer?.disconnect()
-    disposers.forEach(dispose => dispose())
+    disposers.reverse().forEach(dispose => dispose())
   }
 }
