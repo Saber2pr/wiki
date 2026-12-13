@@ -84,11 +84,14 @@ export const App = ({ blogTree }: App) => {
       disableClassName: 'FullWinBtn iconfont icon-fullwin-disable',
     })
 
-  useLayoutEffect(() => {
+  // Capture before child layout effects move the existing article nodes into React's shell.
+  const prerenderViewport = useMemo(() => {
     const pre = document.getElementById('root-pre')
+    return { pre, scrollTop: pre?.scrollTop || 0, oldFooter: pre?.querySelector('footer')?.getBoundingClientRect() }
+  }, [])
+  useLayoutEffect(() => {
+    const { pre, scrollTop, oldFooter } = prerenderViewport
     if (pre) {
-      const scrollTop = pre.scrollTop
-      const oldFooter = pre.querySelector('footer')?.getBoundingClientRect()
       const preserveFooter = scrollTop > 0 && oldFooter && oldFooter.top < innerHeight && oldFooter.bottom > 0
       pre.remove()
       if (scrollTop > 0) {
@@ -159,6 +162,7 @@ declare global {
     __backgroundImage
     __i18nConfig
     __expandAllMenu
+    __loadWikiAds?: () => Promise<void>
     __bottomLinks?: Record<string, { name: string; href: string }[]>
     __copyrightYear?: number
     __buttomlinksUri

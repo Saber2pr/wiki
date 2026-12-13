@@ -12,6 +12,7 @@ const publicPath = (resourcePath, context) =>
   path.relative(path.dirname(resourcePath), context) + '/'
 
 const createConfig = ops => {
+  const isWiki = ops?.isApp === false
   return {
     entry: {
       index: './src/index.tsx',
@@ -24,7 +25,8 @@ const createConfig = ops => {
       },
     },
     output: {
-      filename: '[name][hash].min.js',
+      filename: isWiki ? '[name].[contenthash:12].min.js' : '[name][hash].min.js',
+      chunkFilename: isWiki ? '[name].[contenthash:12].min.js' : '[name][hash].min.js',
       path: path.join(__dirname, 'build'),
       publicPath: process.env.NODE_ENV === 'production' ? `/wiki/build/` : '/',
     },
@@ -66,6 +68,7 @@ const createConfig = ops => {
       static: './',
     },
     plugins: [
+      new webpack.DefinePlugin({ __WIKI_BUILD__: JSON.stringify(isWiki) }),
       new HtmlWebpackPlugin({
         templateContent: templateContent(config.title, {
           injectHead: `
@@ -76,14 +79,14 @@ const createConfig = ops => {
           injectBody: `<div id="root"></div>`,
         }),
       }),
-      new webpack.BannerPlugin({
+      ...(!isWiki ? [new webpack.BannerPlugin({
         banner: `${version()};`,
         raw: true,
         test: /\.js/,
-      }),
+      })] : []),
       new MiniCssExtractPlugin({
-        filename: '[name][hash].css',
-        chunkFilename: 'style.[id][hash].css',
+        filename: isWiki ? '[name].[contenthash:12].css' : '[name][hash].css',
+        chunkFilename: isWiki ? 'style.[id].[contenthash:12].css' : 'style.[id][hash].css',
       }),
       new WebpackBar(),
     ],
@@ -92,6 +95,7 @@ const createConfig = ops => {
       ignored: /node_modules|lib/,
     },
     optimization: {
+      ...(isWiki ? { runtimeChunk: 'single', moduleIds: 'deterministic', chunkIds: 'deterministic' } : {}),
       splitChunks: {
         chunks: 'all',
         minSize: 200000,
@@ -100,7 +104,7 @@ const createConfig = ops => {
         maxAsyncRequests: 5,
         maxInitialRequests: 3,
         automaticNameDelimiter: '~',
-        name: '[name]',
+        name: isWiki ? false : '[name]',
         cacheGroups: {
           vendor: {
             test: /[\\/]node_modules[\\/]/,
