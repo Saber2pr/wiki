@@ -21,7 +21,6 @@
 // Fullwin should remove the sidebar gutter and the old 80% inner shrink.
 // The shared reading column alone limits line length on wide screens.
 html.wiki-fullwin, html.wiki-rss-reading {
-  .Blog-Wiki .Blog-Aside, .Blog-Wiki .Blog-Aside-Btn, .Blog-Wiki .AniBtn { display: none !important; }
   .Blog-Wiki { margin: 0; }
   .Blog-Wiki .Blog-Main {
     width: 100% !important;
@@ -158,3 +157,42 @@ html[data-wiki-theme="dark"] {
     .Blog-Aside-Btn, .FullWinBtn { background: #1b2730; border-color: #384b58; color: #b4c0cb; }
   }
 }
+
+// A collapsed directory keeps its handle accessible, including in reading mode.
+@media screen and (min-width: 741px) {
+  .Blog-Wiki-AsideCollapsed {
+    .Blog-Aside { overflow: visible; border-left-width: 0; }
+    .Blog-Aside-Content { display: none; }
+  }
+  html.wiki-fullwin, html.wiki-rss-reading {
+    .Blog-Wiki .Blog-Aside {
+      display: block !important;
+      top: 0;
+      right: 0;
+      width: 30% !important;
+      height: 100vh;
+      height: 100dvh;
+    }
+    .Blog-Wiki .Blog-Aside-Btn {
+      display: block !important;
+      top: 50%;
+      right: 30% !important;
+      margin-left: 0;
+    }
+    .Blog-Wiki .Blog-Main { width: 70% !important; margin: 0 !important; }
+    .Blog-Wiki-AsideCollapsed {
+      .Blog-Aside { width: 0 !important; }
+      .Blog-Aside-Btn { right: 0 !important; }
+      .Blog-Main { width: 100% !important; margin: 0 auto !important; }
+    }
+  }
+}
+@media screen and (max-width: 740px) {
+  .Blog-Wiki .AniBtn { display: block; }
+  .Blog-Wiki .Blog-Aside { width: 100% !important; }
+  .Blog-Wiki .ScrollToTop { bottom: ~"calc(84px + env(safe-area-inset-bottom, 0px))"; }
+  html.wiki-fullwin, html.wiki-rss-reading {
+    .Blog-Wiki .Blog-Aside { top: 0; right: 0; width: 100% !important; padding-top: 0; height: 100vh; height: 100dvh; }
+  }
+}
+.Blog-Wiki .Blog-Aside-Btn:focus-visible { outline: 2px solid #48bddc; outline-offset: -2px; }

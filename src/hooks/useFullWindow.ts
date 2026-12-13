@@ -40,6 +40,7 @@ export const useFullWindow = ({
     main_ref.current.style.marginTop = '0'
     btn_ref.current.className = disableClassName
     btn_ref.current.title = '退出全屏'
+    if (btn_ref.current.hasAttribute('aria-pressed')) btn_ref.current.setAttribute('aria-pressed', 'true')
   }
 
   const disable = () => {
@@ -48,6 +49,7 @@ export const useFullWindow = ({
     main_ref.current.style.marginTop = '2rem'
     btn_ref.current.className = enableClassName
     btn_ref.current.title = '进入全屏'
+    if (btn_ref.current.hasAttribute('aria-pressed')) btn_ref.current.setAttribute('aria-pressed', 'false')
   }
 
   const select = () => {

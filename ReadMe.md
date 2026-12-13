@@ -61,7 +61,7 @@ MIT
 
 wiki-builder 会把构建时的底部分类链接和版权年份注入为 `window.__bottomLinks`、`window.__copyrightYear`。wiki 首次渲染直接使用该快照，避免底部先空白再展开；旧 builder 未提供快照时，继续请求 `__buttomlinksUri`。静态底部滚动位置在接管时尽量保留。
 
-wiki 文章（`__isArticle === true`）的 URL 包含 `from=rss` 时默认启用 fullwin：隐藏顶部、底部及目录，移动端也可点击全屏按钮退出。首页、生成的 404 和 standalone 模式忽略该参数。builder 首屏通过同名 CSS class 提前使用阅读布局，wiki 接管后等待 DOM 引用就绪再初始化既有全屏 API；RSS item GUID 与页面 canonical 继续使用不带来源参数的地址。
+wiki 文章（`__isArticle === true`）的 URL 包含 `from=rss` 时默认启用 fullwin：隐藏顶部和底部，目录默认折叠并保留入口，移动端也可点击全屏按钮退出。首页、生成的 404 和 standalone 模式忽略该参数。builder 首屏通过同名 CSS class 提前使用阅读布局，wiki 接管后等待 DOM 引用就绪再初始化既有全屏 API；RSS item GUID 与页面 canonical 继续使用不带来源参数的地址。
 
 需要先合并 wiki 前端改动并手动运行 Build Wiki，再使用更新后的 wiki-builder 构建博客。无需手工提交 release 产物。
 
@@ -112,3 +112,12 @@ wiki 的宽度断点统一为 740px，通过 matchMedia 监听首次及快速跨
 标题、引用、目录和深色配色的静态样式需与 wiki-builder 的 `reading-style.js` 同步；修改后执行两端构建及 `verify-reading-browser.js` 检查接管几何位置与响应式行为。本次不增加字体、UI 库或图片资源。
 
 全屏按钮的 SVG 分为进入（向外展开）和退出（向内收拢）两个路径，由现有 `icon-fullwin-enable` / `icon-fullwin-disable` 状态 class 切换；`aria-pressed` 同步阅读模式。普通点击与 RSS 自动进入全屏均使用同一状态。
+
+
+### 全屏中的文章目录
+
+进入 wiki 全屏时目录默认折叠；桌面右侧保留 `.Blog-Aside-Btn`，可点击或用 Enter/空格展开、收起。折叠时正文占满窗口，展开后正文 70%、目录 30%，目录贴合窗口顶部。退出全屏恢复进入前的目录折叠状态。
+
+手机继续使用浮动目录按钮，目录以覆盖层展开；全屏与 RSS 阅读模式均保留入口。退出阅读模式或切换屏幕尺寸时重置手机覆盖层，避免残留的内联宽度让目录不可用。返回顶部按钮与目录按钮错开，保留底部安全距离。
+
+builder 的 RSS 静态 HTML 同样提供原生 checkbox 目录入口，无需等待 React。跨仓库回归：`WIKI_TEMPLATE_TAR=/absolute/path/to/wiki/build/wiki-release.tar.gz node scripts/verify-fullwin-menu-browser.js`。
