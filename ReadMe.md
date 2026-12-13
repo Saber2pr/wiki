@@ -70,3 +70,15 @@ wiki 文章（`__isArticle === true`）的 URL 包含 `from=rss` 时默认启用
 wiki 的标题、正文和文末日期统一放在 `.Blog-Wiki-Body` 阅读列：最大外宽 1120px（含左右各 1rem 内边距），窄屏自动占满可用宽度。正文不再单独做 760px 限宽和居中，避免标题仍靠外层左边而正文向内缩。桌面正文 18px、移动正文 17px 及现有行距保持不变。
 
 普通模式保留右侧目录布局；手动 fullwin 和 RSS 阅读模式移除 `.Blog` 外层页边距及旧的 80% 收窄，统一由阅读列控制行长。`.wiki-fullwin` 仅用于 wiki 的手动全屏布局；退出时恢复普通布局。wiki-builder 的 `.ssr-reading-column` 使用相同宽度和内边距，修改时应同步。
+
+### Wiki 阅读性能
+
+wiki 模式优先复用 builder 输出的 `.ssr-content-main` 正文节点，避免 React 接管时再次解析整篇 Markdown。表格在保留原节点的基础上增加横向滚动容器；代码块保留复制按钮，进入视口附近 200px 时才加载高亮核心和对应语言。加载失败时保留可读的纯文本。公式页和没有静态正文的旧页面按需加载原 Markdown 渲染器；standalone 继续使用原渲染路径。
+
+wiki 构建使用内容指纹和独立 runtime，不再给每个 JS 文件注入构建时间；未改变的资源可复用同一 URL。CDN 缓存时长不由这些配置修改。
+
+AdSense 显式广告位在接近视口时请求共享加载器，并预留至少 280px；需配合新版 builder 的静态占位和延迟脚本。Auto Ads 的后续插入仍由广告服务控制。图片处理规则保持不变。
+
+本地与 `88d978e8` 基线对比，HTML 引用的首屏 JS 合计从 985,883 / gzip 288,434 字节降至 309,132 / gzip 84,104 字节，gzip 减少约 71%。此数据来自构建产物，不代表线上 LCP；公式和可见代码会额外加载异步资源。相同源码重复构建的 JS/CSS 文件名及 SHA-256 一致。
+
+已验证 `yarn test:wiki`（20 项）、`yarn build:wiki`、standalone 生产构建，以及实际浏览器中的节点复用、延迟高亮、复制、表格、数学公式、导航、RSS 阅读模式和 404。跨仓库浏览器回归脚本位于 wiki-builder 的 `scripts/verify-reading-browser.js`，通过 `WIKI_TEMPLATE_TAR` 指向本仓库生成的压缩包运行。

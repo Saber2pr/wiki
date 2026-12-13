@@ -177,7 +177,7 @@ test('wiki Markdown preserves external md URLs while standalone behavior stays u
     createElement: (type, props, ...children) => ({ type, props: { ...props, children } }),
     lazy: () => () => null,
   }
-  const { Markdown } = load('components/markdown/index.tsx', {}, {
+  const { Markdown } = load('components/markdown/renderer.tsx', {}, {
     react: { default: react },
     'react-markdown': { default: 'Markdown' },
     '../../config': { origin },

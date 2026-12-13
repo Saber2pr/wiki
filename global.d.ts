@@ -13,3 +13,5 @@ declare const returnCitySN: {
    */
   cname: string
 }
+
+declare const __WIKI_BUILD__: boolean
