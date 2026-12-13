@@ -90,3 +90,5 @@ AdSense 显式广告位在接近视口时请求共享加载器，并预留至少
 wiki 的宽度断点统一为 740px，通过 matchMedia 监听首次及快速跨断点切换，并取消正文列宽动画；移动端始终占满可用宽度。standalone 保留原布局逻辑。深色主题通过 `data-wiki-theme` 同步色板，builder 静态 HTML 在 React 加载前读取已有主题偏好。
 
 标题、引用、目录和深色配色的静态样式需与 wiki-builder 的 `reading-style.js` 同步；修改后执行两端构建及 `verify-reading-browser.js` 检查接管几何位置与响应式行为。本次不增加字体、UI 库或图片资源。
+
+全屏按钮的 SVG 分为进入（向外展开）和退出（向内收拢）两个路径，由现有 `icon-fullwin-enable` / `icon-fullwin-disable` 状态 class 切换；`aria-pressed` 同步阅读模式。普通点击与 RSS 自动进入全屏均使用同一状态。

@@ -117,6 +117,11 @@ html.wiki-fullwin, html.wiki-rss-reading {
     box-shadow: 0 3px 12px rgba(22, 40, 52, 0.08);
     &::before { display: none; }
     svg { vertical-align: middle; }
+    .FullWinBtn-Exit { display: none; }
+    &.icon-fullwin-disable {
+      .FullWinBtn-Enter { display: none; }
+      .FullWinBtn-Exit { display: inline; }
+    }
   }
   .AniBtn, .ScrollToTop {
     width: 44px;
