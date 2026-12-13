@@ -193,4 +193,13 @@ test('long-form reading typography stays readable on desktop and mobile', () => 
   const style = fs.readFileSync(path.join(__dirname, '../src/pages/blog/style.less'), 'utf8')
   assert.match(style, /&-Content\s*\{[^}]*max-width: 760px;[^}]*margin: 1rem auto;[^}]*font-size: 18px;[^}]*line-height: 1\.8;/s)
   assert.match(style, /@media screen and \(max-width: 740px\)[\s\S]*?&-Content\s*\{[^}]*max-width: none;[^}]*font-size: 17px;[^}]*line-height: 1\.85;/)
+  assert.match(style, /&-Wiki-Date\s*\{[^}]*margin: 0 1rem;[^}]*color: #6d6d6d;[^}]*font-size: 0\.875rem;/s)
+})
+
+test('wiki dates render between the title and article content', () => {
+  const blog = fs.readFileSync(path.join(__dirname, '../src/pages/blog/index.tsx'), 'utf8')
+  assert.match(
+    blog,
+    /<h1 id="wiki-page-title"[^]*?className="Blog-Wiki-Date"[^]*?<div className="Blog-Main-Content">[^]*?<Markdown>/,
+  )
 })
