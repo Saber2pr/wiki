@@ -140,10 +140,8 @@ html.wiki-fullwin, html.wiki-rss-reading {
   }
 }
 
-.footer-wiki { margin-top: 4rem; }
-@media screen and (max-width: 740px) {
-  .footer-wiki { margin-top: 2rem; }
-}
+// Keep the footer flush with the main surface; outside margins expose the body background.
+.footer-wiki { margin-top: 0; }
 @media screen and (max-width: 740px) {
   // Override legacy inline desktop widths even before React's resize effects run.
   .Blog-Wiki .Blog-Main { width: 100% !important; margin: 0 !important; }

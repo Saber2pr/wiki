@@ -217,12 +217,12 @@ test('Giscus is article-only, follows dates, and uses the fixed client endpoint'
   assert.match(source, /host\.replaceChildren\(\)/)
 })
 
-test('wiki date and footer spacing matches the static reading layout', () => {
+test('wiki date spacing and flush footer match the static reading layout', () => {
   const style = fs.readFileSync(path.join(__dirname, '../src/style/wiki-article.less'), 'utf8')
   const wiki = fs.readFileSync(path.join(__dirname, '../src/wiki.tsx'), 'utf8')
   assert.match(style, /\.Blog-Wiki-Date\s*\{[^}]*margin:\s*1\.5rem 0 0\.75rem;/s)
-  assert.match(style, /\.footer-wiki\s*\{\s*margin-top:\s*4rem;/s)
-  assert.match(style, /@media screen and \(max-width: 740px\)\s*\{\s*\.footer-wiki\s*\{\s*margin-top:\s*2rem;/s)
+  assert.match(style, /\.footer-wiki\s*\{\s*margin-top:\s*0;/s)
+  assert.doesNotMatch(style, /\.footer-wiki\s*\{\s*margin-top:\s*[1-9]/)
   assert.match(wiki, /className="footer footer-wiki"/)
 })
 
