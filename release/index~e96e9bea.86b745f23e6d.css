@@ -888,12 +888,19 @@ html.wiki-rss-reading .Blog-Wiki .Blog-Main {
   outline-offset: 3px;
 }
 .footer-wiki {
-  margin-top: 4rem;
+  margin-top: 0;
+}
+.main-wiki {
+  padding-bottom: 4rem;
 }
 @media screen and (max-width: 740px) {
-  .footer-wiki {
-    margin-top: 2rem;
+  .main-wiki {
+    padding-bottom: 2rem;
   }
+}
+html.wiki-fullwin .main-wiki,
+html.wiki-rss-reading .main-wiki {
+  padding-bottom: 0;
 }
 @media screen and (max-width: 740px) {
   .Blog-Wiki .Blog-Main {
