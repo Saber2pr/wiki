@@ -1,0 +1,23 @@
+src/wiki.tsx
+  s_1cae13d6ddc4e7::t_aa7b7578618954 127
+scripts/test-wiki-integration.cjs
+  s_1cae13d6ddc4e7::t_aa7b7578618954 220,227-229
+src/style/wiki-article.less
+  s_1cae13d6ddc4e7::t_aa7b7578618954 145-150
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "558cb1b1e47293e72450910298b47156ebabd322",
+  "prompts": {},
+  "sessions": {
+    "s_1cae13d6ddc4e7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2356e-9ca5-7732-9d4e-c339be8d2c8a",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "muhai <muhai.li@tuya.com>"
+    }
+  }
+}
