@@ -124,7 +124,7 @@ export const App = ({ blogTree }: App) => {
           </ul>
         </nav>
       </header>
-      <div ref={main_ref} className="main">
+      <div ref={main_ref} className="main main-wiki">
         {window.__backgroundImage && (
           <picture
             className="main-bg"
