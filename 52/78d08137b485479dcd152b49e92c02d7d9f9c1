@@ -1,0 +1,42 @@
+src/components/markdown/wiki-markdown.tsx
+  s_1cae13d6ddc4e7::t_55bcaa5efc93d1 38
+src/hooks/useWikiFragment.ts
+  s_1cae13d6ddc4e7::t_55bcaa5efc93d1 16
+src/components/searchInput/index.tsx
+  s_1cae13d6ddc4e7::t_20d72abd27c016 118,124-125,150-151,221-222,265-266
+  s_1cae13d6ddc4e7::t_6f40801493574b 70-75,110-113
+src/utils/wikiNavigation.ts
+  s_1cae13d6ddc4e7::t_07656c31dbc4e7 29-31
+  s_1cae13d6ddc4e7::t_55bcaa5efc93d1 117-119
+  s_1cae13d6ddc4e7::t_9e309d0d35cd5e 1-26,32-35,37-38,40-43,45,49-59,64-70,74-108,110-116,120,124-133,135-140,142-146,149,151-185,189-197,199-203,205-209
+  s_1cae13d6ddc4e7::t_0b95c317b82dd5 122-123,134
+  s_1cae13d6ddc4e7::t_20d72abd27c016 27-28,48,121
+  s_1cae13d6ddc4e7::t_4fdacfee96e49a 36,39,44,46-47,60-63,71-73,109,141,147-148,150,186-188,198,204,210-211
+scripts/test-wiki-integration.cjs
+  s_1cae13d6ddc4e7::t_93860a8022c849 72-80
+src/wiki.tsx
+  s_1cae13d6ddc4e7::t_55bcaa5efc93d1 27,39,42,48,61,86,117,120,144,163-165,224-226,228,230-231,233
+src/pages/blog/index.tsx
+  s_1cae13d6ddc4e7::t_55bcaa5efc93d1 54-59,83,108,129-136,276,309
+  s_1cae13d6ddc4e7::t_bd891b5cd1edd5 338
+src/components/Content404/index.tsx
+  s_1cae13d6ddc4e7::t_55bcaa5efc93d1 15,18,26-28
+src/components/wiki-nav/index.tsx
+  s_1cae13d6ddc4e7::t_55bcaa5efc93d1 13,104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5278d08137b485479dcd152b49e92c02d7d9f9c1",
+  "prompts": {},
+  "sessions": {
+    "s_1cae13d6ddc4e7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2356e-9ca5-7732-9d4e-c339be8d2c8a",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "muhai <muhai.li@tuya.com>"
+    }
+  }
+}
