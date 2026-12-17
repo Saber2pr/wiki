@@ -37,7 +37,7 @@ const render = (source: string, palette: string, active: () => boolean) => {
 }
 
 export const enhanceMermaid = (wrapper: HTMLElement, pre: HTMLElement, code: HTMLElement) => {
-  let active = true, near = true, drawing = false, palette = '', failedPalette = '', showingSource = false
+  let active = true, near = typeof IntersectionObserver === 'undefined', drawing = false, palette = '', failedPalette = '', showingSource = false
   const source = code.textContent || ''
   const chinese = document.documentElement.lang.startsWith('zh')
   const diagram = document.createElement('div')
@@ -96,7 +96,7 @@ export const enhanceMermaid = (wrapper: HTMLElement, pre: HTMLElement, code: HTM
   const viewport = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
     near = entries.some(entry => entry.isIntersecting)
     if (near) void draw()
-  }, { rootMargin: '200px 0px' })
+  }, { rootMargin: '0px' })
   viewport?.observe(wrapper)
   const colors = new MutationObserver(() => { void draw() })
   colors.observe(document.documentElement, { attributes: true, attributeFilter: ['data-wiki-theme'] })
