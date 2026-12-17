@@ -312,20 +312,13 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
             )}
           </main>
           <aside className="Blog-Aside" ref={ref}>
-            <div
+            {!origin.isWiki && <div
               ref={btn_ref}
               className="Blog-Aside-Btn"
-              role={origin.isWiki ? 'button' : undefined}
-              tabIndex={origin.isWiki ? 0 : undefined}
-              aria-label={origin.isWiki ? (chineseDates ? (isShow ? '收起目录' : '展开目录') : (isShow ? 'Collapse navigation' : 'Expand navigation')) : undefined}
-              aria-expanded={origin.isWiki ? isShow : undefined}
-              onKeyDown={origin.isWiki ? event => {
-                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); switchIsHide() }
-              } : undefined}
               onClick={() => switchIsHide()}
             >
               {Icon.TreeBtn(isShow, '-90deg', '90deg', 'rotate')}
-            </div>
+            </div>}
             <section className="Blog-Aside-Content">
               {tree.children?.length ? (
               <Tree

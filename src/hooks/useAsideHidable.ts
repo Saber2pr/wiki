@@ -18,8 +18,10 @@ export const useAsideHidable = (
     main_ref.current.style.width = '80%'
     main_ref.current.style.margin = '0 auto'
     aside_ref.current.style.width = '0'
-    btn_ref.current.style.right = '0'
-    btn_ref.current.title = '展开'
+    if (btn_ref.current) {
+      btn_ref.current.style.right = '0'
+      btn_ref.current.title = '展开'
+    }
 
     const bottomLinks = document.querySelector(
       '.sitebottom-links'
@@ -33,8 +35,10 @@ export const useAsideHidable = (
     main_ref.current.style.width = '70%'
     main_ref.current.style.margin = '0'
     aside_ref.current.style.width = '30%'
-    btn_ref.current.style.right = 'auto'
-    btn_ref.current.title = '收起'
+    if (btn_ref.current) {
+      btn_ref.current.style.right = 'auto'
+      btn_ref.current.title = '收起'
+    }
 
     const bottomLinks = document.querySelector(
       '.sitebottom-links'
@@ -67,10 +71,10 @@ export const useAsideHidable = (
     () => {
       main_ref.current.style.width = 'auto'
       aside_ref.current.style.width = 'auto'
-      btn_ref.current.style.display = 'none'
+      if (btn_ref.current) btn_ref.current.style.display = 'none'
     },
     () => {
-      btn_ref.current.style.display = 'block'
+      if (btn_ref.current) btn_ref.current.style.display = 'block'
       if (isShow) {
         show()
       } else {
