@@ -243,26 +243,26 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
       }
     }
 
-    useEffect(() => {
-      if (isRssReading && !isFullWin.current) selectFullWin()
-    }, [isRssReading])
-
     const search = getQuery()
     const isPlainBlog = search.includes('plain-blog')
     const isPlainMenuBlog = search.includes('plain-menu-blog')
     const isPlain = isPlainBlog || isPlainMenuBlog
     useEffect(() => {
-      if (isPlainBlog) {
-        if (!isFullWin.current) {
-          selectFullWin()
+      if (isRssReading || isPlainBlog) {
+        if (!isFullWin.current) selectFullWin()
+        if (origin.isWiki) {
+          document.documentElement.classList.add('wiki-fullwin')
+          document.documentElement.classList.toggle('wiki-rss-reading', isRssReading)
+          switchIsHide(true)
+        }
+      } else if (isPlainMenuBlog) {
+        if (!isFullWin.current) select()
+        if (origin.isWiki) {
+          document.documentElement.classList.remove('wiki-fullwin', 'wiki-rss-reading')
+          switchIsHide(false)
         }
       }
-      if (isPlainMenuBlog) {
-        if (!isFullWin.current) {
-          select()
-        }
-      }
-    }, [search])
+    }, [isRssReading, search, pageKey])
 
     return (
       <div className={`Blog${origin.isWiki ? ` Blog-Wiki${isShow ? '' : ' Blog-Wiki-AsideCollapsed'}` : ''}`}>
