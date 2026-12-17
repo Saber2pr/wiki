@@ -1,5 +1,6 @@
 const HtmlWebpackPlugin = require('html-webpack-plugin')
 const MiniCssExtractPlugin = require('mini-css-extract-plugin')
+const CssMinimizerPlugin = require('css-minimizer-webpack-plugin')
 const path = require('path')
 const webpack = require('webpack')
 const config = require('./app.json')
@@ -95,6 +96,7 @@ const createConfig = ops => {
       ignored: /node_modules|lib/,
     },
     optimization: {
+      ...(isWiki ? { minimizer: ['...', new CssMinimizerPlugin()] } : {}),
       ...(isWiki ? { runtimeChunk: 'single', moduleIds: 'deterministic', chunkIds: 'deterministic' } : {}),
       splitChunks: {
         chunks: 'all',

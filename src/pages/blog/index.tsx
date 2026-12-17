@@ -5,16 +5,14 @@ import React, { useEffect, useLayoutEffect, useRef } from 'react'
 import { Tree } from '@saber2pr/rc-tree'
 import { Link, NavLink, Route, Switch } from '@saber2pr/react-router'
 
-import {
-  AniBtn,
-  ErrorBack,
-  BlogGiscus,
-  LazyCom,
-  Loading,
-  NextBefore,
-  ScrollToTop,
-  TwoSide,
-} from '../../components'
+import { AniBtn } from '../../components/ani-btn'
+import { ErrorBack } from '../../components/error-back'
+import { BlogGiscus } from '../../components/giscus'
+import { LazyCom } from '../../components/lazy-com'
+import { Loading } from '../../components/loading'
+import { NextBefore } from '../../components/next-before'
+import { ScrollToTop } from '../../components/scroll-to-top'
+import { TwoSide } from '../../components/two-side'
 import { Content404, getContent404List } from '../../components/Content404'
 import { origin } from '../../config'
 import {
@@ -48,6 +46,10 @@ const getDataLink = (to: string) => {
     ? normalizeWikiPath(to).replace(/^\//, '')
     : decodeURIComponent(to.replace(/^\//, '').replace(/\/$/, ''))
 }
+
+const DirectoryList: React.FC = ({ children }) => origin.isWiki
+  ? <ul className="Blog-Tree-Root">{children}</ul>
+  : <>{children}</>
 
 const BLink = (props: Link) => {
   return (
@@ -316,6 +318,7 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
             </div>}
             <section className="Blog-Aside-Content">
               {tree.children?.length ? (
+              <DirectoryList>
               <Tree
                 expandAll={window.__expandAllMenu === 'on'}
                 from={tree}
@@ -358,6 +361,7 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
                   )
                 }}
               />
+              </DirectoryList>
               ) : null}
             </section>
           </aside>

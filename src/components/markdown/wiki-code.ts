@@ -35,12 +35,16 @@ export const enhanceArticleCode = (root: HTMLElement) => {
       // Original plain code remains readable if a chunk cannot load.
     }
   }
-  const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
+  const observe = (rootMargin: string) => typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
     for (const entry of entries) if (entry.isIntersecting) {
-      observer.unobserve(entry.target)
+      if (/(?:^|\s)language-mermaid(?:\s|$)/i.test(entry.target.className)) diagrams?.unobserve(entry.target)
+      else observer?.unobserve(entry.target)
       void highlight(entry.target as HTMLElement)
     }
-  }, { rootMargin: '200px 0px' })
+  }, { rootMargin })
+  const observer = observe('200px 0px')
+  // Diagram engines are substantially heavier than syntax highlighting.
+  const diagrams = observe('0px')
 
   for (const code of blocks) {
     const pre = code.parentElement
@@ -75,12 +79,14 @@ export const enhanceArticleCode = (root: HTMLElement) => {
       wrapper.before(pre)
       wrapper.remove()
     })
-    if (observer) observer.observe(code)
+    const viewport = /(?:^|\s)language-mermaid(?:\s|$)/i.test(code.className) ? diagrams : observer
+    if (viewport) viewport.observe(code)
     else void highlight(code)
   }
   return () => {
     active = false
     observer?.disconnect()
+    diagrams?.disconnect()
     disposers.reverse().forEach(dispose => dispose())
   }
 }
