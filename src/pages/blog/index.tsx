@@ -245,7 +245,7 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
 
     useEffect(() => {
       if (isRssReading && !isFullWin.current) selectFullWin()
-    }, [isRssReading])
+    }, [isRssReading, pageKey])
 
     const search = getQuery()
     const isPlainBlog = search.includes('plain-blog')
@@ -262,7 +262,7 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
           select()
         }
       }
-    }, [search])
+    }, [search, pageKey])
 
     return (
       <div className={`Blog${origin.isWiki ? ` Blog-Wiki${isShow ? '' : ' Blog-Wiki-AsideCollapsed'}` : ''}`}>
