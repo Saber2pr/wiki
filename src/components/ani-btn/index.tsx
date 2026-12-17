@@ -61,8 +61,8 @@ export const AniBtn = React.forwardRef(({ onClick }: AniBtn, ref) => {
         {origin.isWiki ? <svg className="AniBtn-Glyph" width="24" height="24" viewBox="0 0 24 24"
           fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
           aria-hidden="true" focusable="false">
-          <path d={expanded ? 'M7 4l5 5 5-5' : 'M7 9l5-5 5 5'} />
-          <path d={expanded ? 'M7 20l5-5 5 5' : 'M7 15l5 5 5-5'} />
+          <path d="M7 9l5-5 5 5" />
+          <path d="M7 15l5 5 5-5" />
         </svg> : <>
         <div className="AniBtn-Btn" ref={topRef}>
           <Icon.BtnTop />

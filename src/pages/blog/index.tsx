@@ -286,13 +286,8 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
                 )}
                 {window.__adsSlotHtml && (
                   <div
-                    className="Blog-Main-Content"
-                    style={{
-                      marginTop: 0,
-                      marginBottom: '2rem',
-                      paddingTop: 0,
-                      paddingBottom: 0,
-                    }}
+                    className="Blog-Wiki-Body Blog-Wiki-Ads"
+                    style={{ marginBottom: '2rem' }}
                   >
                     <Adsense />
                   </div>
