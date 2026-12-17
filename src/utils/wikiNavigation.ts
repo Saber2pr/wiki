@@ -33,10 +33,21 @@ export const readWikiPage = (html: string, identity: string): Page => {
   return { doc, content, values }
 }
 
+const storageKey = 'wiki-navigation-positions'
+const storedPositions = (): Array<Point & { href: string; key: string; at?: number }> => {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(storageKey) || '[]')
+    return Array.isArray(value) ? value.filter(point => point && typeof point.key === 'string'
+      && typeof point.href === 'string' && Number.isFinite(point.x) && Number.isFinite(point.y)).slice(-100) : []
+  } catch { return [] }
+}
 const localPoint = (url: URL, positions: Map<string, Point>): Point | undefined => {
   const saved = history.state?.wikiNavigation
-  return saved?.href === url.href && Number.isFinite(saved.x) && Number.isFinite(saved.y)
-    ? positions.get(saved.key) || { x: saved.x, y: saved.y } : undefined
+  if (saved?.href !== url.href || typeof saved.key !== 'string' || !Number.isFinite(saved.x) || !Number.isFinite(saved.y)) return
+  const memory = positions.get(saved.key)
+  if (memory) return memory
+  const stored = storedPositions().find(point => point.key === saved.key && point.href === saved.href)
+  return stored && (stored.at || 0) > (saved.at || 0) ? stored : { x: saved.x, y: saved.y }
 }
 
 export const startWikiNavigation = (render: (done: () => void) => void) => {
@@ -55,14 +66,25 @@ export const startWikiNavigation = (render: (done: () => void) => void) => {
   let stopPosition = () => {}
   history.scrollRestoration = 'manual'
 
-  const save = () => {
+  const save = (persist = false) => {
     if (!saving || location.href !== committed) return
     const saved = history.state?.wikiNavigation
     const state = saved?.href === location.href && saved.key ? saved : entry(new URL(location.href))
-    positions.set(state.key, { x: scrollX, y: scrollY })
-    history.replaceState({ ...history.state, wikiNavigation: { ...state, x: scrollX, y: scrollY } }, '', location.href)
+    const point = { ...state, x: scrollX, y: scrollY, at: Date.now() }
+    positions.set(state.key, point)
+    if (persist) {
+      // Browsers may snapshot history.state before pagehide during reload.
+      // One bounded, tab-local record avoids writing storage on every scroll.
+      try {
+        const stored = storedPositions().filter(item => item.key !== point.key)
+        sessionStorage.setItem(storageKey, JSON.stringify([...stored, point].slice(-100)))
+      } catch { /* Storage restrictions must not prevent navigation. */ }
+    }
+    history.replaceState({ ...history.state, wikiNavigation: point }, '', location.href)
   }
-  save()
+  const initialPoint = localPoint(new URL(location.href), positions)
+  if (initialPoint) positions.set(history.state.wikiNavigation.key, initialPoint)
+  else save()
   const scroll = () => {
     if (scrollFrame) return
     const href = location.href
@@ -125,7 +147,7 @@ export const startWikiNavigation = (render: (done: () => void) => void) => {
           const response = await fetch(key, { signal: controller.signal, credentials: 'same-origin', headers: { Accept: 'text/html' } })
           const finalURL = new URL(response.url)
           if ((!response.ok && response.status !== 404) || !inside(finalURL)
-            || finalURL.pathname.replace(/\/$/, '') !== url.pathname.replace(/\/$/, '')
+            || finalURL.href !== key
             || !response.headers.get('content-type')?.includes('text/html')) throw Error('Not a wiki page')
           html = await response.text()
         }
@@ -194,17 +216,42 @@ export const startWikiNavigation = (render: (done: () => void) => void) => {
     if (inside(url)) void navigate(url, replace ? 'replace' : 'push')
     else location.assign(url.href)
   }
+  const pagehide = () => {
+    try { save(true) } finally {
+      serial++; controller?.abort(); stopPosition(); nProgress.done()
+      history.scrollRestoration = oldRestoration
+    }
+  }
+  const pageshow = (event: PageTransitionEvent) => {
+    if (!event.persisted) return
+    history.scrollRestoration = 'manual'
+    const url = new URL(location.href)
+    if (url.href === committed) {
+      saving = true
+      position(url, localPoint(url, positions))
+    } else void navigate(url, 'pop')
+  }
+  if (initialPoint) {
+    // Reloads and native back/forward visits mount a fresh React shell. Retain
+    // the saved coordinates instead of overwriting them with the initial top.
+    window.__wikiClientNavigation = true
+    position(new URL(location.href), initialPoint)
+  }
   window.__navigateWiki = programmatic
   window.addEventListener('click', click)
   window.addEventListener('popstate', pop)
   window.addEventListener('hashchange', hash)
   window.addEventListener('scroll', scroll, { passive: true })
+  window.addEventListener('pagehide', pagehide)
+  window.addEventListener('pageshow', pageshow)
   return () => {
     serial++; controller?.abort(); stopPosition(); cancelAnimationFrame(scrollFrame)
     window.removeEventListener('click', click)
     window.removeEventListener('popstate', pop)
     window.removeEventListener('hashchange', hash)
     window.removeEventListener('scroll', scroll)
+    window.removeEventListener('pagehide', pagehide)
+    window.removeEventListener('pageshow', pageshow)
     history.scrollRestoration = oldRestoration
     if (window.__navigateWiki === programmatic) delete window.__navigateWiki
   }
