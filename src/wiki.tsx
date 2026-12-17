@@ -6,6 +6,7 @@ import './style/components.less'
 import './app.less'
 import './style/rss-reading.less'
 import './style/wiki-article.less'
+import './style/wiki-design.css'
 import 'nprogress/nprogress.css'
 
 import React, { useEffect, useLayoutEffect, useMemo } from 'react'
@@ -27,6 +28,8 @@ import { WikiNav } from './components/wiki-nav'
 nProgress.configure({
   showSpinner: false,
 })
+
+document.documentElement.dataset.wikiDesign = 'reading'
 
 export interface App {
   blogTree: Blog['tree']

@@ -1,7 +1,8 @@
 import './style.less'
 
-import React, { useEffect, useImperativeHandle, useRef, useState } from 'react'
+import React, { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 
+import { origin } from '../../config'
 import { useIsMob } from '../../hooks'
 import { i18n } from '../../i18n'
 import { Icon } from '../../iconfont'
@@ -118,6 +119,7 @@ const renderResult = (result: Item[], enable: boolean, onSubmit: Function) => {
   const blanks: JSX.Element[] = []
   const items: JSX.Element[] = []
   for (const { title, path, isBlank, searchMeta } of result) {
+    const matchIndex = searchMeta ? title.toLowerCase().indexOf(searchMeta.toLowerCase()) : -1
     if (isBlank) {
       blanks.push(
         <li key={path}>
@@ -129,19 +131,26 @@ const renderResult = (result: Item[], enable: boolean, onSubmit: Function) => {
     } else {
       items.push(
         <li key={path}>
-          <div className="SearchInput-List-Name">{title}</div>
+          {!origin.isWiki && <div className="SearchInput-List-Name">{title}</div>}
           <a href={path} title={path} className="SearchInput-List-AText">
-            <HighLightHTML
+            {origin.isWiki ? <span>
+              {matchIndex < 0 ? title : <>
+                {title.slice(0, matchIndex)}
+                <mark className="SearchInput-List-Key">{title.slice(matchIndex, matchIndex + searchMeta.length)}</mark>
+                {title.slice(matchIndex + searchMeta.length)}
+              </>}
+            </span> : <HighLightHTML
               source={title}
               target={searchMeta}
               transform={str =>
                 `<span class="SearchInput-List-Key">${str}</span>`
               }
-            />
-            ...
-            <span className="SearchInput-List-Btn">
-              {i18n.format('viewContent')}
-            </span>
+            />}
+            {origin.isWiki ? (
+              <span className="SearchInput-List-Arrow" aria-hidden="true">→</span>
+            ) : <>...
+              <span className="SearchInput-List-Btn">{i18n.format('viewContent')}</span>
+            </>}
           </a>
         </li>
       )
@@ -205,6 +214,25 @@ export const SearchInput = ({ blog }: SearchInput) => {
     setIsMob(checkIsMob())
   }, [])
 
+  const popupOpen = origin.isWiki && enable && !!query
+  useLayoutEffect(() => {
+    if (!popupOpen) return
+    const html = document.documentElement
+    const body = document.body
+    const htmlOverflow = html.style.overflow
+    const bodyOverflow = body.style.overflow
+    const gutter = html.style.scrollbarGutter
+    // Preserve the reading column when the page scrollbar disappears.
+    html.style.scrollbarGutter = 'stable'
+    html.style.overflow = 'hidden'
+    body.style.overflow = 'hidden'
+    return () => {
+      html.style.overflow = htmlOverflow
+      body.style.overflow = bodyOverflow
+      html.style.scrollbarGutter = gutter
+    }
+  }, [popupOpen])
+
   return (
     <span className="SearchInput">
       <form
@@ -220,6 +248,8 @@ export const SearchInput = ({ blog }: SearchInput) => {
           onfocus={() => set(true)}
         />
       </form>
+      {popupOpen && <div className="SearchInput-Backdrop" aria-hidden="true"
+        onClick={() => { set(false); ref.current.blur() }} />}
       <ul className="SearchInput-List">
         {renderResult(
           result.slice(0, isMob ? 5 : 6),
