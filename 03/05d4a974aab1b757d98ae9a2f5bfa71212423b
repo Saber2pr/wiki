@@ -1,0 +1,24 @@
+src/components/ani-btn/index.tsx
+  s_1cae13d6ddc4e7::t_79a923d60cdeb7 64-65
+src/style/wiki-design.css
+  s_1cae13d6ddc4e7::t_5f8181dbcd2225 229,232-233,295-304
+  s_1cae13d6ddc4e7::t_111cc7439433c2 305-308
+src/pages/blog/index.tsx
+  s_1cae13d6ddc4e7::t_540a18922a2877 289-290
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0305d4a974aab1b757d98ae9a2f5bfa71212423b",
+  "prompts": {},
+  "sessions": {
+    "s_1cae13d6ddc4e7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2356e-9ca5-7732-9d4e-c339be8d2c8a",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "muhai <muhai.li@tuya.com>"
+    }
+  }
+}
