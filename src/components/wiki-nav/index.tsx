@@ -10,7 +10,7 @@ export interface WikiNavItem {
   active: boolean
 }
 
-export const WikiNav = ({ items, onNavigate }: { items: WikiNavItem[]; onNavigate: () => void }) => {
+export const WikiNav = ({ items, onNavigate }: { items: WikiNavItem[]; onNavigate?: () => void }) => {
   const root = useRef<HTMLDivElement>(null)
   const measurements = useRef<HTMLDivElement>(null)
   const moreMeasure = useRef<HTMLSpanElement>(null)
@@ -101,7 +101,7 @@ export const WikiNav = ({ items, onNavigate }: { items: WikiNavItem[]; onNavigat
   const link = (item: WikiNavItem) => (
     <a key={item.key} className={`WikiNav-Link nav-a${item.active ? ' nav-a-active' : ''}`}
       href={item.href} title={item.title} aria-current={item.active ? 'true' : undefined}
-      onClick={() => { setOpen(false); onNavigate() }}>
+      onClick={() => { setOpen(false); onNavigate?.() }}>
       {item.title}
     </a>
   )

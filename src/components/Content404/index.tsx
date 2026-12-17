@@ -12,10 +12,10 @@ export interface Content404Props {
   list: Content404Item[]
 }
 
-export const is404 = window.__is404 ?? window.__title === '404'
+export const is404 = () => window.__is404 ?? window.__title === '404'
 
 export const getContent404List = (): Content404Item[] => {
-  if (!is404) return []
+  if (!is404()) return []
 
   return getWiki404Candidates(window.__wiki || '', window.location.pathname)
 }
@@ -23,7 +23,9 @@ export const getContent404List = (): Content404Item[] => {
 export const Content404: React.FC<Content404Props> = ({ list }) => {
   useEffect(() => {
     if (list.length === 1 && list[0]?.exact !== false) {
-      window.location.replace(list[0].path + window.location.search + window.location.hash)
+      const href = list[0].path + window.location.search + window.location.hash
+      if (window.__navigateWiki) window.__navigateWiki(href, true)
+      else window.location.replace(href)
     }
   }, [list])
 

@@ -69,8 +69,15 @@ test('a real article titled 404 is not treated as the generated error page', () 
   const imports = { '../../utils/wikiNotFound': nav }
   const article = load('components/Content404/index.tsx', { __title: '404', __is404: false }, imports)
   const error = load('components/Content404/index.tsx', { __title: '404', __is404: true }, imports)
-  assert.equal(article.is404, false)
-  assert.equal(error.is404, true)
+  assert.equal(article.is404(), false)
+  assert.equal(error.is404(), true)
+  const state = { __title: '首页', __is404: false }
+  const changing = load('components/Content404/index.tsx', state, imports)
+  assert.equal(changing.is404(), false)
+  state.__is404 = true
+  assert.equal(changing.is404(), true)
+  state.__is404 = false
+  assert.equal(changing.is404(), false)
 })
 
 test('404 title suggestions do not turn a wrong parent directory into an exact match', () => {

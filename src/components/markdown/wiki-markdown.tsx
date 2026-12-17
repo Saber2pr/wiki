@@ -35,7 +35,7 @@ const StaticContent: React.FC<{ source: HTMLElement }> = ({ source }) => {
 // Ordinary articles reuse the exact nodes already painted by the builder.
 // Formula pages retain the old Markdown/KaTeX behavior as an async fallback.
 export const WikiMarkdown: React.FC = React.memo(({ children }) => {
-  const [source] = useState(() => document.querySelector<HTMLElement>('#root-pre .ssr-content-main'))
+  const [source] = useState(() => window.__wikiContentSource || document.querySelector<HTMLElement>('#root-pre .ssr-content-main'))
   useWikiFragment(children)
   const fallback = source ? <StaticContent source={source} /> : null
   if (source && !/\$\$[\s\S]*?\$\$/.test(String(children))) return fallback
