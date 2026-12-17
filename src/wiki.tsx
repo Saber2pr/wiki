@@ -24,6 +24,7 @@ import { request } from './request'
 import { getHash, parseTree, queryRootFirstChildMemo, whenInDEV } from './utils'
 import { createWikiPostPath, filterTreeByNav, getWikiNavTitle, getCurrentWikiNav, getWikiHomeNode, findWikiNodePath, parseWikiLeaf } from './utils/parseWikiLeaf'
 import nProgress from 'nprogress'
+import { startWikiNavigation } from './utils/wikiNavigation'
 import { BottomLinks } from './components/bottom-links'
 import { WikiNav } from './components/wiki-nav'
 
@@ -35,15 +36,16 @@ document.documentElement.dataset.wikiDesign = 'reading'
 
 export interface App {
   blogTree: Blog['tree']
+  pageKey?: number
 }
 
-export const App = ({ blogTree }: App) => {
+export const App = ({ blogTree, pageKey = 0 }: App) => {
   const firstBlog = origin.isWiki
     ? getWikiHomeNode(blogTree)
     : queryRootFirstChildMemo(blogTree) as App['blogTree'] | undefined
   const navFilteredTree = useMemo(
     () => (origin.isWiki ? filterTreeByNav(blogTree) : blogTree),
-    [blogTree]
+    [blogTree, pageKey]
   )
   const expand = useBlogMenu(navFilteredTree, origin.isWiki)
   const navItems = useMemo(() => [{
@@ -56,7 +58,7 @@ export const App = ({ blogTree }: App) => {
     title: getWikiNavTitle(nav),
     href: createWikiPostPath(window.__navFirst?.[nav] || '', nav),
     active: getCurrentWikiNav() === nav,
-  }))], [firstBlog])
+  }))], [firstBlog, pageKey])
 
   const title = useMemo(() => document.title, [])
 
@@ -81,7 +83,7 @@ export const App = ({ blogTree }: App) => {
     } else {
       setTitle()
     }
-  }, [])
+  }, [navFilteredTree])
 
   const [header_ref, main_ref, footer_ref, btn_ref, fullWinBtnAPI] =
     useFullWindow({
@@ -112,10 +114,10 @@ export const App = ({ blogTree }: App) => {
         <nav className="nav">
           <ul className="nav-ul wiki-nav">
             <li className="wiki-nav-items">
-              <WikiNav items={navItems} onNavigate={() => nProgress.start()} />
+              <WikiNav items={navItems} />
             </li>
             <li>
-              <SearchInput blog={blogTree} />
+              <SearchInput key={pageKey} blog={blogTree} />
             </li>
             {/* <li className="nav-last">
               <a href="https://github.com/Saber2pr">GitHub</a>
@@ -139,6 +141,7 @@ export const App = ({ blogTree }: App) => {
           />
         )}
         <Blog
+          pageKey={pageKey}
           ref={btn_ref}
           fullWinBtnAPI={fullWinBtnAPI}
           tree={navFilteredTree}
@@ -157,6 +160,9 @@ export const App = ({ blogTree }: App) => {
 
 declare global {
   interface Window {
+    __wikiContentSource?: HTMLElement
+    __wikiClientNavigation?: boolean
+    __navigateWiki?: (href: string, replace?: boolean) => void
     __wiki
     __blog
     __updateTime
@@ -215,12 +221,16 @@ const createWiki = (repo: string) => {
 
   request('wiki')
     .then(blogTree => {
-      ReactDOM.render(
+      const tree = parseTree(blogTree, 'blog', true)
+      let pageKey = 0
+      const render = (done?: () => void) => ReactDOM.render(
         <ErrorBoundary>
-          <App blogTree={parseTree(blogTree, 'blog', true)} />
+          <App blogTree={tree} pageKey={pageKey++} />
         </ErrorBoundary>,
-        document.getElementById('root')
+        document.getElementById('root'),
+        done
       )
+      render(() => startWikiNavigation(render))
     })
     .catch(err => {
       console.log('request wiki fail', err)

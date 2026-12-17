@@ -67,6 +67,12 @@ const Input = React.forwardRef<
   const [style, update] = useState<React.CSSProperties>(styles.close)
 
   const inputRef = useRef<HTMLInputElement>()
+  const pendingBlur = useRef<ReturnType<typeof setTimeout>>()
+  const pendingSearch = useRef<ReturnType<typeof setTimeout>>()
+  useEffect(() => () => {
+    clearTimeout(pendingBlur.current)
+    clearTimeout(pendingSearch.current)
+  }, [])
   useImperativeHandle(
     ref,
     () => ({
@@ -101,17 +107,22 @@ const Input = React.forwardRef<
             store.dispatch('context', input)
             inputRef.current.value = ''
           } else {
-            debounce(() => search(input))
+            if (origin.isWiki) {
+              clearTimeout(pendingSearch.current)
+              pendingSearch.current = setTimeout(() => search(input), 300)
+            } else debounce(() => search(input))
           }
         }}
         style={style}
         onFocus={() => {
+          clearTimeout(pendingBlur.current)
           onfocus && onfocus()
           update(styles.open)
         }}
         onBlur={() => {
           onblur && onblur()
-          setTimeout(() => update(styles.close), 500)
+          clearTimeout(pendingBlur.current)
+          pendingBlur.current = setTimeout(() => update(styles.close), 500)
         }}
         placeholder={i18n.format('inputKw')}
       />
@@ -136,7 +147,8 @@ const renderResult = (result: Item[], enable: boolean, onSubmit: Function) => {
       items.push(
         <li key={path}>
           {!origin.isWiki && <div className="SearchInput-List-Name">{title}</div>}
-          <a href={path} title={path} className="SearchInput-List-AText">
+          <a href={path} title={path} className="SearchInput-List-AText"
+            onClick={origin.isWiki ? () => onSubmit() : undefined}>
             {origin.isWiki ? <span>
               {matchIndex < 0 ? title : <>
                 {title.slice(0, matchIndex)}
@@ -206,6 +218,8 @@ export const SearchInput = ({ blog }: SearchInput) => {
   const [result, search, query] = useSearch(blog)
   const [enable, set] = useState(false)
   const ref = useRef<HTMLInputElement>()
+  const pendingBlur = useRef<ReturnType<typeof setTimeout>>()
+  useEffect(() => () => clearTimeout(pendingBlur.current), [])
   const onSubmit = () => {
     set(false)
     ref.current.blur()
@@ -248,8 +262,8 @@ export const SearchInput = ({ blog }: SearchInput) => {
         <Input
           ref={ref}
           search={search}
-          onblur={() => setTimeout(() => set(false), 500)}
-          onfocus={() => set(true)}
+          onblur={() => { clearTimeout(pendingBlur.current); pendingBlur.current = setTimeout(() => set(false), 500) }}
+          onfocus={() => { clearTimeout(pendingBlur.current); set(true) }}
         />
       </form>
       {popupOpen && <div className="SearchInput-Backdrop" aria-hidden="true"

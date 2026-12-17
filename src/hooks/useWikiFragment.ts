@@ -13,7 +13,7 @@ export const scrollWikiFragment = (root: ParentNode | null, hash: string) => {
 // position after parent mount effects, and again when lazy KaTeX content mounts.
 export const useWikiFragment = (content: unknown) => {
   useEffect(() => {
-    if (!origin.isWiki) return
+    if (!origin.isWiki || window.__wikiClientNavigation) return
     const frame = window.requestAnimationFrame(() => {
       scrollWikiFragment(document.getElementById('root'), window.location.hash)
     })

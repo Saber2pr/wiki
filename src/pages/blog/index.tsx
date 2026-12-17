@@ -38,7 +38,6 @@ import { getQuery } from '../../utils/getQuery'
 import { NotFound } from '../not-found'
 import { Markdown } from '../../components/markdown'
 import { Adsense } from '../../components/adsense'
-import nprogress from 'nprogress'
 import { parseTitle } from '../../utils/parseTitle'
 
 const getDataLink = (to: string) => {
@@ -52,6 +51,12 @@ const DirectoryList: React.FC = ({ children }) => origin.isWiki
   : <>{children}</>
 
 const BLink = (props: Link) => {
+  if (origin.isWiki) {
+    const active = getDataLink(props.to) === getDataLink(window.location.pathname)
+    return <a href={props.to} className={`Blog-A${active ? ' Blog-A-Active' : ''}`}
+      aria-current={active ? 'page' : undefined} data-link={getDataLink(props.to)}
+      onClick={props.onClick as React.MouseEventHandler<HTMLAnchorElement>}>{props.children}</a>
+  }
   return (
     <NavLink
       isActive={(to, path) => {
@@ -75,6 +80,7 @@ const BLink = (props: Link) => {
 }
 
 export interface Blog {
+  pageKey?: number
   tree: TextTree
   firstBlog?: TextTree
   fullWinBtnAPI: fullWinBtnAPI
@@ -99,6 +105,7 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
   (
     {
       tree,
+      pageKey,
       firstBlog: firstBlogProp,
       fullWinBtnAPI: { select, selectProps, re: isFullWin },
       showOp = { latest: true, musicBox: true },
@@ -118,6 +125,14 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
       isOpen.current = close(false)
       aniBtnRef.current?.close()
     } : close, open)
+
+    useLayoutEffect(() => {
+      if (!origin.isWiki || pageKey === undefined) return
+      if (isMobile()) {
+        isOpen.current = close(false)
+        aniBtnRef.current?.close()
+      }
+    }, [pageKey])
 
     const getLastModified = (href: string): string =>
       findNodeByPath(href, tree)?.['LastModified'] || ''
@@ -258,7 +273,7 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
                     <Content404 list={content404List} />
                   </div>
                 ) : (
-                  <WikiBody className="Blog-Wiki-Body" aria-labelledby="wiki-page-title">
+                  <WikiBody key={pageKey} className="Blog-Wiki-Body" aria-labelledby="wiki-page-title">
                     <h1 id="wiki-page-title" className="Blog-Main-Title">{window.__title}</h1>
                     <div className="Blog-Main-Content">
                       <Markdown>{decodeURIComponent(window.__blog)}</Markdown>
@@ -291,7 +306,7 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
                     className="Blog-Wiki-Body Blog-Wiki-Ads"
                     style={{ marginBottom: '2rem' }}
                   >
-                    <Adsense />
+                    <Adsense key={origin.isWiki ? pageKey : undefined} />
                   </div>
                 )}
               </>
@@ -320,6 +335,7 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
               {tree.children?.length ? (
               <DirectoryList>
               <Tree
+                key={origin.isWiki ? pageKey : undefined}
                 expandAll={window.__expandAllMenu === 'on'}
                 from={tree}
                 selectBtn={Icon.TreeBtn}
@@ -336,7 +352,6 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
                       <BLink
                         to={createWikiPostPath(md5Path, nav)}
                         onClick={() => {
-                          nprogress.start()
                           if (!isMobile()) return
                           isOpen.current = close(false)
                           aniBtnRef.current.close()
