@@ -6,7 +6,8 @@ export const scrollWikiFragment = (root: ParentNode | null, hash: string) => {
   let id = hash.slice(1)
   try { id = decodeURIComponent(id) } catch { /* Literal malformed percent signs are valid IDs. */ }
   const target = Array.from(root.querySelectorAll<HTMLElement>('[id]')).find(node => node.id === id)
-  target?.scrollIntoView({ block: 'start' })
+  if (target) target.scrollIntoView({ block: 'start' })
+  else if (id.toLowerCase() === 'top') window.scrollTo(0, 0)
 }
 
 // The prerendered fragment target is removed when React takes over. Restore the

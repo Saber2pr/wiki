@@ -150,8 +150,10 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
         const anchor = document.querySelector(
           `[data-link="${getDataLink(window.location.pathname)}"]`
         )
-        if (anchor && typeof anchor.scrollIntoView === 'function') {
-          anchor.scrollIntoView({ block: 'center' })
+        const aside = ref.current
+        if (anchor && aside?.clientHeight) {
+          const target = anchor.getBoundingClientRect()
+          aside.scrollTop += target.top - aside.getBoundingClientRect().top - aside.clientHeight / 2 + target.height / 2
         }
       }
     }

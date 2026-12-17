@@ -154,6 +154,15 @@ test('initial fragment restoration handles Chinese and malformed percent IDs saf
   assert.deepEqual(reached, ['段落', '100%'])
 })
 
+test('top fragments use the native top fallback while an explicit ID still wins', () => {
+  const calls = []
+  const { scrollWikiFragment } = load('hooks/useWikiFragment.ts', { scrollTo: (x, y) => calls.push([x, y]) })
+  scrollWikiFragment({ querySelectorAll: () => [] }, '#top')
+  scrollWikiFragment({ querySelectorAll: () => [] }, '#TOP')
+  scrollWikiFragment({ querySelectorAll: () => [{ id: 'top', scrollIntoView: () => calls.push('explicit') }] }, '#top')
+  assert.deepEqual(calls, [[0, 0], [0, 0], 'explicit'])
+})
+
 test('404 recovery and manual choices keep query parameters and heading fragments', () => {
   let redirect
   const window = { __is404: true, location: {
