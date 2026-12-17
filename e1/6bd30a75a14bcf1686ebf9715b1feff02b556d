@@ -1,0 +1,21 @@
+src/components/searchInput/style.less
+  s_1cae13d6ddc4e7::t_26921aaa836778 18-21,23-26,28
+src/components/searchInput/index.tsx
+  s_1cae13d6ddc4e7::t_26921aaa836778 85-90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e16bd30a75a14bcf1686ebf9715b1feff02b556d",
+  "prompts": {},
+  "sessions": {
+    "s_1cae13d6ddc4e7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2356e-9ca5-7732-9d4e-c339be8d2c8a",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "muhai <muhai.li@tuya.com>"
+    }
+  }
+}
