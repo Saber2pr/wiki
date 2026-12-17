@@ -151,7 +151,6 @@ export const App = ({ blogTree }: App) => {
       <footer ref={footer_ref} className="footer footer-wiki">
         <BottomLinks />
       </footer>
-      <div id="top-toast" className="top-toast" />
     </>
   )
 }
