@@ -5,7 +5,6 @@ import React, { useEffect, useImperativeHandle, useLayoutEffect, useRef, useStat
 import { origin } from '../../config'
 import { useIsMob } from '../../hooks'
 import { i18n } from '../../i18n'
-import { Icon } from '../../iconfont'
 import { Blog } from '../../pages'
 import { store } from '../../store'
 import { checkIsMob, collect, debounce } from '../../utils'
@@ -83,7 +82,12 @@ const Input = React.forwardRef<
         onClick={() => inputRef.current.focus()}
         title={i18n.format('searchNote')}
       >
-        <Icon.Sousuo />
+        <svg className="SearchInput-Glyph" width="18" height="18" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"
+          aria-hidden="true" focusable="false">
+          <circle cx="10.75" cy="10.75" r="6.75" />
+          <path d="m16 16 4.25 4.25" />
+        </svg>
         <span className="SearchInput-Icon-Name">{i18n.format('search')}</span>
       </span>
       <input
