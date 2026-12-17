@@ -1,0 +1,32 @@
+src/components/searchInput/index.tsx
+  s_1cae13d6ddc4e7::t_b309d8c4481f22 3,217-235,251-252
+  s_1cae13d6ddc4e7::t_d3e5c0b8b8a7a0 5,134
+  s_1cae13d6ddc4e7::t_1a2f749278d538 122,136-142,148-153
+src/components/ani-btn/index.tsx
+  s_1cae13d6ddc4e7::t_09304792dce74d 27-30,36-39,61-63,66,73
+  s_1cae13d6ddc4e7::t_cd1867c1408514 64-65
+src/hooks/useAsideHidable.ts
+  s_1cae13d6ddc4e7::t_5f5ff350cbb2db 21-24,38-41,74,77
+src/pages/blog/index.tsx
+  s_1cae13d6ddc4e7::t_5f5ff350cbb2db 315,321
+src/style/wiki-design.css
+  s_1cae13d6ddc4e7::t_91f2b30741f393 1-294
+src/wiki.tsx
+  s_1cae13d6ddc4e7::t_ad6c7b1316a85a 9,32-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d3f3902c2604a52d2a7c51dd94fffe9c6268b393",
+  "prompts": {},
+  "sessions": {
+    "s_1cae13d6ddc4e7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2356e-9ca5-7732-9d4e-c339be8d2c8a",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "muhai <muhai.li@tuya.com>"
+    }
+  }
+}
