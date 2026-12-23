@@ -7,3 +7,13 @@
 .Themer:hover {
   color: #61dafb;
 }
+
+html.wiki-theme-reveal::view-transition-group(root),
+html.wiki-theme-reveal::view-transition-old(root),
+html.wiki-theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.wiki-theme-reveal::view-transition-old(root) { z-index: 1; }
+html.wiki-theme-reveal::view-transition-new(root) { z-index: 2; }
+html.wiki-theme-reveal * { transition-duration: 0s !important; }

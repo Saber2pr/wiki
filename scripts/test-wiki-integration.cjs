@@ -284,3 +284,38 @@ test('wiki fallback recognizes Mermaid fences while standalone keeps its origina
     } else assert.equal(code, CodeBlock)
   }
 })
+
+test('theme reveal applies each toggle once and cleans up its temporary state', async () => {
+  let updates = 0, animation, finish, skips = 0
+  const classes = new Set()
+  const media = { matches: false, addEventListener() {}, removeEventListener() {} }
+  const document = {
+    documentElement: { classList: { add: key => classes.add(key), remove: key => classes.delete(key) },
+      animate: (frames, options) => { animation = options } },
+    startViewTransition: apply => {
+      apply(); apply()
+      return { ready: Promise.resolve(), finished: new Promise(resolve => { finish = resolve }), skipTransition: () => { skips++ } }
+    },
+  }
+  const file = path.join(__dirname, '../src/theme/reveal.ts')
+  const scope = { exports: {}, document, window: { matchMedia: () => media }, innerWidth: 1440, innerHeight: 900 }
+  vm.runInNewContext(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, scope)
+  scope.exports.revealTheme(() => updates++, { x: 1400, y: 24 })
+  await Promise.resolve()
+  assert.equal(updates, 1)
+  assert.equal(animation.duration, 580)
+  scope.exports.revealTheme(() => updates++, { x: 1400, y: 24 })
+  assert.equal(updates, 2); assert.equal(skips, 1)
+  finish(); await new Promise(resolve => setImmediate(resolve))
+  assert.equal(classes.size, 0)
+  media.matches = true
+  scope.exports.revealTheme(() => updates++, { x: 0, y: 0 })
+  assert.equal(updates, 3); assert.equal(classes.size, 0)
+  media.matches = false
+  delete document.startViewTransition
+  scope.exports.revealTheme(() => updates++, { x: 0, y: 0 })
+  assert.equal(updates, 4)
+  document.startViewTransition = () => { throw Error('unsupported') }
+  scope.exports.revealTheme(() => updates++, { x: 0, y: 0 })
+  assert.equal(updates, 5); assert.equal(classes.size, 0)
+})
