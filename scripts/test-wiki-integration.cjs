@@ -346,3 +346,33 @@ test('reading progress follows SSR/window scrolling, coalesces events and stays 
   page.scrollHeight = 900; page.scrollTop = -10; refresh(); frames.shift()()
   assert.equal(bar.style.transform, 'scaleX(0)'); assert.equal(frames.length, 0)
 })
+
+test('wiki handoff captures native folder edits, mobile panel and scroll before React mounts', () => {
+  let native = true;
+  const aside = { scrollTop: 91, querySelector: selector => selector.includes('data-wiki-tree') ? (native ? {} : null) : selector === 'nav' ? { scrollTop: 137 } : { checked: true },
+    querySelectorAll: () => [{open:true,getAttribute:()=>'/blog/技术'},{open:false,getAttribute:()=>'/blog/其他'}] };
+  const window = { document:{ documentElement:{clientWidth:390},querySelector:()=>aside }, __expandDirs:['old'] };
+  const {captureWikiMenuHandoff}=load('utils/wikiMenuHandoff.ts',window);
+  assert.deepEqual(JSON.parse(JSON.stringify(captureWikiMenuHandoff())),{native:true,open:true,scrollTop:137});
+  assert.deepEqual(Array.from(window.__expandDirs),['/blog/技术']);
+  window.document.documentElement.clientWidth=1440;
+  assert.deepEqual(JSON.parse(JSON.stringify(captureWikiMenuHandoff())),{native:true,open:false,scrollTop:91});
+  native=false; window.__expandDirs=['legacy']; captureWikiMenuHandoff();
+  assert.deepEqual(window.__expandDirs,['legacy']);
+});
+
+test('wiki theme stays in its pre-rendered variables while standalone retains its theme stylesheet', () => {
+  for(const isWiki of [true,false]) {
+    let links=0; const sheet={};
+    const window={document:{documentElement:{dataset:{}}}};
+    const theme=load('theme/index.ts',window,{'../config':{origin:{isWiki}},
+      '../utils/event':{Dispatcher:class { dispatch(){} }},
+      './getStyleConfiger':{getStyleConfiger:()=>{links++;return sheet}},
+      './styles':{themeStyle:{dark:'/dark.css',light:''}}});
+    theme.selectTheme('dark');
+    assert.equal(theme.getCurrentThemeType(),'dark');
+    assert.equal(links,isWiki?0:1);
+    if(isWiki)assert.equal(window.document.documentElement.dataset.wikiTheme,'dark');
+    else assert.equal(sheet.href,'/dark.css');
+  }
+});

@@ -9,8 +9,10 @@ export const getCurrentThemeType = () => currentType
 
 export const selectTheme = (type: ThemeStyleType) => {
   if (origin.isWiki) document.documentElement.dataset.wikiTheme = type
-  const styleConfiger = getStyleConfiger()
-  styleConfiger.href = themeStyle[type]
+  else {
+    const styleConfiger = getStyleConfiger()
+    styleConfiger.href = themeStyle[type]
+  }
   currentType = type
   themeEvent.dispatch('change', type)
 }

@@ -22,10 +22,11 @@ import { i18n } from './i18n'
 import { Blog } from './pages/blog'
 import { request } from './request'
 import { getHash, parseTree, queryRootFirstChildMemo, whenInDEV } from './utils'
-import { createWikiPostPath, filterTreeByNav, getWikiNavTitle, getCurrentWikiNav, getWikiHomeNode, findWikiNodePath, parseWikiLeaf } from './utils/parseWikiLeaf'
+import { createWikiPostPath, filterTreeByNav, getWikiNavTitle, getCurrentWikiNav, getWikiHomeNode, parseWikiLeaf } from './utils/parseWikiLeaf'
 import nProgress from 'nprogress'
 import { startWikiNavigation } from './utils/wikiNavigation'
 import { startWikiReadingProgress } from './utils/wikiReadingProgress'
+import { captureWikiMenuHandoff } from './utils/wikiMenuHandoff'
 import { BottomLinks } from './components/bottom-links'
 import { WikiNav } from './components/wiki-nav'
 
@@ -78,12 +79,9 @@ export const App = ({ blogTree, pageKey = 0 }: App) => {
   }
   useEvent('hashchange', setTitle)
   useEffect(() => {
-    if (origin.isWiki) {
-      const pathname = window.location.pathname
-      expand(findWikiNodePath(navFilteredTree, pathname) || pathname)
-    } else {
-      setTitle()
-    }
+    // Wiki Tree reads __expandDirs synchronously. A post-paint force-update
+    // here recenters the sidebar after the static menu has already disappeared.
+    if (!origin.isWiki) setTitle()
   }, [navFilteredTree])
 
   const [header_ref, main_ref, footer_ref, btn_ref, fullWinBtnAPI] =
@@ -173,6 +171,7 @@ declare global {
     __backgroundImage
     __i18nConfig
     __expandAllMenu
+    __wikiMenuHandoff?: { native: boolean; open: boolean; scrollTop: number }
     __loadWikiAds?: () => Promise<void>
     __bottomLinks?: Record<string, { name: string; href: string }[]>
     __copyrightYear?: number
@@ -208,6 +207,7 @@ declare global {
 const createWiki = (repo: string) => {
   origin.repo = repo
   origin.isWiki = true
+  window.__wikiMenuHandoff = captureWikiMenuHandoff()
   const refreshReadingProgress = startWikiReadingProgress()
   if (window.__isArticle === true && new URLSearchParams(location.search).get('from') === 'rss') {
     document.documentElement.classList.add('wiki-rss-reading')

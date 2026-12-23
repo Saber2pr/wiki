@@ -7,11 +7,12 @@ import { Icon } from '../../iconfont'
 
 export interface AniBtn {
   onClick?: (event: React.MouseEvent<HTMLElement, MouseEvent>) => void
+  initialOpen?: boolean
 }
 
-export const AniBtn = React.forwardRef(({ onClick }: AniBtn, ref) => {
-  const isOpen = useRef(false)
-  const [expanded, setExpanded] = useState(false)
+export const AniBtn = React.forwardRef(({ onClick, initialOpen = false }: AniBtn, ref) => {
+  const isOpen = useRef(initialOpen)
+  const [expanded, setExpanded] = useState(initialOpen)
   const Element = origin.isWiki ? 'button' : 'div'
   const topRef = useRef<HTMLDivElement>()
   const btmRef = useRef<HTMLDivElement>()

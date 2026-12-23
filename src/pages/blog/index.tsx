@@ -118,7 +118,7 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
     const WikiBody = window.__isArticle ? 'article' : 'section'
     const chineseDates = document.documentElement.lang.startsWith('zh')
 
-    const isOpen = useRef(false)
+    const isOpen = useRef(origin.isWiki && !!window.__wikiMenuHandoff?.open)
     const aniBtnRef = useRef<{ close: Function }>()
     const [ref, open, close] = useAniLayout()
     const isMobile = useIsMobile(origin.isWiki ? () => {
@@ -129,8 +129,15 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
     useLayoutEffect(() => {
       if (!origin.isWiki || pageKey === undefined) return
       if (isMobile()) {
-        isOpen.current = close(false)
-        aniBtnRef.current?.close()
+        if (pageKey === 0 && window.__wikiMenuHandoff?.open) {
+          ref.current.style.display = 'block'
+          ref.current.style.animation = 'none'
+          ref.current.style.opacity = '1'
+          ref.current.scrollTop = window.__wikiMenuHandoff.scrollTop
+        } else {
+          isOpen.current = close(false)
+          aniBtnRef.current?.close()
+        }
       }
     }, [pageKey])
 
@@ -138,6 +145,7 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
       findNodeByPath(href, tree)?.['LastModified'] || ''
 
     useLayoutEffect(() => {
+      if (origin.isWiki) return
       window.scroll(0, 0)
       ref.current.scrollTop = store.getState().blogScrollTop
       return () => {
@@ -147,6 +155,10 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
 
     const jumpMenu = () => {
       if (origin.isWiki) {
+        if (document.getElementById('root-pre') && window.__wikiMenuHandoff) {
+          ref.current.scrollTop = window.__wikiMenuHandoff.scrollTop
+          return
+        }
         const anchor = document.querySelector(
           `[data-link="${getDataLink(window.location.pathname)}"]`
         )
@@ -338,7 +350,7 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
               <DirectoryList>
               <Tree
                 key={origin.isWiki ? pageKey : undefined}
-                expandAll={window.__expandAllMenu === 'on'}
+                expandAll={window.__expandAllMenu === 'on' && !(origin.isWiki && window.__wikiMenuHandoff?.native)}
                 from={tree}
                 selectBtn={Icon.TreeBtn}
                 map={(node: TextTree) => {
@@ -385,6 +397,7 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
         </TwoSide>
         <AniBtn
           ref={aniBtnRef}
+          initialOpen={origin.isWiki && !!window.__wikiMenuHandoff?.open}
           onClick={() => {
             isOpen.current = isOpen.current ? close() : open()
           }}
