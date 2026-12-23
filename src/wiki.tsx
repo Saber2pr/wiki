@@ -25,6 +25,7 @@ import { getHash, parseTree, queryRootFirstChildMemo, whenInDEV } from './utils'
 import { createWikiPostPath, filterTreeByNav, getWikiNavTitle, getCurrentWikiNav, getWikiHomeNode, findWikiNodePath, parseWikiLeaf } from './utils/parseWikiLeaf'
 import nProgress from 'nprogress'
 import { startWikiNavigation } from './utils/wikiNavigation'
+import { startWikiReadingProgress } from './utils/wikiReadingProgress'
 import { BottomLinks } from './components/bottom-links'
 import { WikiNav } from './components/wiki-nav'
 
@@ -207,6 +208,7 @@ declare global {
 const createWiki = (repo: string) => {
   origin.repo = repo
   origin.isWiki = true
+  const refreshReadingProgress = startWikiReadingProgress()
   if (window.__isArticle === true && new URLSearchParams(location.search).get('from') === 'rss') {
     document.documentElement.classList.add('wiki-rss-reading')
   }
@@ -228,7 +230,7 @@ const createWiki = (repo: string) => {
           <App blogTree={tree} pageKey={pageKey++} />
         </ErrorBoundary>,
         document.getElementById('root'),
-        done
+        () => { refreshReadingProgress(); done?.() }
       )
       render(() => startWikiNavigation(render))
     })

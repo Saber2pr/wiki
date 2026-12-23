@@ -319,3 +319,30 @@ test('theme reveal applies each toggle once and cleans up its temporary state', 
   scope.exports.revealTheme(() => updates++, { x: 0, y: 0 })
   assert.equal(updates, 5); assert.equal(classes.size, 0)
 })
+
+test('reading progress follows SSR/window scrolling, coalesces events and stays idle between updates', () => {
+  const bar = { style: {} }, events = {}, frames = []
+  let pre = { scrollTop: 100, scrollHeight: 500, clientHeight: 100 }, resized
+  const page = { scrollTop: 0, scrollHeight: 900, clientHeight: 100 }
+  const document = { body: {}, scrollingElement: page,
+    getElementById: id => id === 'root-pre' ? pre : bar,
+    addEventListener: (name, fn) => { events[name] = fn },
+  }
+  const scope = { exports: {}, document, window: { addEventListener: () => {} },
+    requestAnimationFrame: fn => { frames.push(fn); return frames.length },
+    ResizeObserver: class { constructor(fn) { resized = fn } observe() {} },
+  }
+  const file = path.join(__dirname, '../src/utils/wikiReadingProgress.ts')
+  vm.runInNewContext(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, scope)
+  const refresh = scope.exports.startWikiReadingProgress()
+  refresh(); refresh(); assert.equal(frames.length, 1)
+  frames.shift()(); assert.equal(bar.style.transform, 'scaleX(0.25)'); assert.equal(frames.length, 0)
+  events.scroll({ target: {} }); assert.equal(frames.length, 0)
+  pre = null; page.scrollTop = 400
+  refresh(); frames.shift()(); assert.equal(bar.style.transform, 'scaleX(0.5)')
+  page.scrollTop = 900; events.scroll({ target: document }); frames.shift()()
+  assert.equal(bar.style.transform, 'scaleX(1)')
+  page.scrollHeight = 100; resized(); frames.shift()(); assert.equal(bar.style.transform, 'scaleX(0)')
+  page.scrollHeight = 900; page.scrollTop = -10; refresh(); frames.shift()()
+  assert.equal(bar.style.transform, 'scaleX(0)'); assert.equal(frames.length, 0)
+})
