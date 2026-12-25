@@ -1,6 +1,5 @@
 import React, { Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { useWikiFragment } from '../../hooks/useWikiFragment'
-import { enhanceArticleCode } from './wiki-code'
 import './wiki-content.less'
 
 const LegacyMarkdown = React.lazy(() => import('./renderer').then(module => ({ default: module.Markdown })))
@@ -22,8 +21,15 @@ const StaticContent: React.FC<{ source: HTMLElement }> = ({ source }) => {
       wrapper.appendChild(table)
       tables.push(() => { wrapper.before(table); wrapper.remove() })
     }
-    const stop = enhanceArticleCode(parent)
+    let active = true
+    let stop = () => {}
+    if (parent.querySelector('pre > code')) {
+      void import(/* webpackChunkName: "wiki-code" */ './wiki-code').then(module => {
+        if (active && parent.isConnected) stop = module.enhanceArticleCode(parent)
+      }).catch(() => { /* Formatted source stays readable if enhancement is unavailable. */ })
+    }
     return () => {
+      active = false
       stop()
       tables.forEach(unwrap => unwrap())
       for (const node of nodes) node.parentNode?.removeChild(node)

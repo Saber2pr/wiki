@@ -1,4 +1,5 @@
 import nProgress from 'nprogress'
+import { readWikiMenu } from './wikiMenuData'
 import { scrollWikiFragment } from '../hooks/useWikiFragment'
 
 const pageFields = ['__nav', '__is404', '__isArticle', '__publishedTime', '__modifiedTime',
@@ -29,7 +30,15 @@ export const readWikiPage = (html: string, identity: string): Page => {
   // Script-dependent custom articles retain their full document lifecycle.
   if (content.querySelector('script') || Array.from(content.querySelectorAll('*')).some(node =>
     Array.from(node.attributes).some(attr => /^on/i.test(attr.name)))) throw Error('Scripted wiki article')
-  decodeURIComponent(values.__blog)
+  if (window.__wikiIndexUri) {
+    const tree = readWikiMenu(doc, window.__wikiHome)
+    if (!tree) throw Error('Missing native wiki menu')
+    values.__wikiTree = tree
+  }
+  const encoding = script.match(/^\s*window\.__blogEncoding = (.+)$/m)?.[1]
+  values.__blogEncoding = encoding ? JSON.parse(encoding) : 'uri'
+  if (values.__blogEncoding !== 'text' && values.__blogEncoding !== 'uri') throw Error('Invalid content encoding')
+  if (values.__blogEncoding !== 'text') decodeURIComponent(values.__blog)
   return { doc, content, values }
 }
 

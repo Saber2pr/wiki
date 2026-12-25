@@ -3,7 +3,6 @@ import './style.less'
 import React from 'react'
 
 import { origin } from '../../config'
-import { axios } from '../../request'
 import { checkIsMob, getArray } from '../../utils'
 import { useAsync } from '../../hooks'
 
@@ -21,6 +20,7 @@ type LinkData = {
 const getLinkData = async () => {
   if (window.__buttomlinksUri) {
     try {
+      const { axios } = __WIKI_BUILD__ ? await import('../../request/axios') : require('../../request/axios')
       const res = await axios.get<LinkData>(window.__buttomlinksUri)
       return res.data
     } catch (error) {

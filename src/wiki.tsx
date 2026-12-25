@@ -6,7 +6,8 @@ import './style/components.less'
 import './app.less'
 import './style/rss-reading.less'
 import './style/wiki-article.less'
-import './style/wiki-design.css'
+// The builder supplies this shared SSR/client theme before first paint.
+// Do not download a second copy with the client bundle.
 import 'nprogress/nprogress.css'
 
 import React, { useEffect, useLayoutEffect, useMemo } from 'react'
@@ -20,12 +21,12 @@ import { origin } from './config'
 import { useBlogMenu, useEvent, useFullWindow } from './hooks'
 import { i18n } from './i18n'
 import { Blog } from './pages/blog'
-import { request } from './request'
-import { getHash, parseTree, queryRootFirstChildMemo, whenInDEV } from './utils'
+import { getHash, queryRootFirstChildMemo, whenInDEV } from './utils'
 import { createWikiPostPath, filterTreeByNav, getWikiNavTitle, getCurrentWikiNav, getWikiHomeNode, parseWikiLeaf } from './utils/parseWikiLeaf'
 import nProgress from 'nprogress'
 import { startWikiNavigation } from './utils/wikiNavigation'
 import { startWikiReadingProgress } from './utils/wikiReadingProgress'
+import { readWikiMenu } from './utils/wikiMenuData'
 import { captureWikiMenuHandoff } from './utils/wikiMenuHandoff'
 import { BottomLinks } from './components/bottom-links'
 import { WikiNav } from './components/wiki-nav'
@@ -163,7 +164,11 @@ declare global {
     __wikiClientNavigation?: boolean
     __navigateWiki?: (href: string, replace?: boolean) => void
     __wiki
+    __wikiTree?: App['blogTree']
+    __wikiHome?: { title: string; path: string }
+    __wikiIndexUri?: string
     __blog
+    __blogEncoding?: 'text' | 'uri'
     __updateTime
     __title
     __basename
@@ -221,13 +226,13 @@ const createWiki = (repo: string) => {
     origin.userId = result[1]
   }
 
-  request('wiki')
-    .then(blogTree => {
-      const tree = parseTree(blogTree, 'blog', true)
+  const nativeTree = window.__wikiIndexUri && readWikiMenu(document, window.__wikiHome)
+  ;(nativeTree ? Promise.resolve(nativeTree) : Promise.all([import('./request/fetches'), import('./utils/parseTree')]).then(async ([{ request }, { parseTree }]) => parseTree(await request('wiki'), 'blog', true)))
+    .then(tree => {
       let pageKey = 0
       const render = (done?: () => void) => ReactDOM.render(
         <ErrorBoundary>
-          <App blogTree={tree} pageKey={pageKey++} />
+          <App blogTree={window.__wikiTree || tree} pageKey={pageKey++} />
         </ErrorBoundary>,
         document.getElementById('root'),
         () => { refreshReadingProgress(); done?.() }

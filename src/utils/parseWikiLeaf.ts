@@ -47,6 +47,8 @@ export const filterTreeByNav = <T extends { title: string; path?: string; childr
   tree: T,
   nav = getCurrentWikiNav()
 ): T => {
+  // Native HTML already contains the visible tab tree, with original paths.
+  if (tree['wikiScoped']) return tree
   const isLeaf = (node: T) => !Array.isArray(node.children)
   const home = getWikiHomeNode(tree)
 
