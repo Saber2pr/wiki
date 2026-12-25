@@ -169,7 +169,7 @@ test('404 recovery and manual choices keep query parameters and heading fragment
     search: '?from=old', hash: '#段落', replace: path => { redirect = path },
   } }
   const { Content404 } = load('components/Content404/index.tsx', window, {
-    react: { useEffect: fn => fn(), default: { createElement: (type, props, ...children) => ({ type, props, children }) } },
+    react: { useState: () => [undefined, () => {}], useEffect: fn => fn(), default: { createElement: (type, props, ...children) => ({ type, props, children }) } },
   })
   Content404({ list: [{ title: '文章', path: '/zh/life/11/22/', exact: true }] })
   assert.equal(redirect, '/zh/life/11/22/?from=old#段落')
@@ -226,7 +226,7 @@ test('Giscus is article-only, follows dates, and uses the fixed client endpoint'
     blog,
     /className="Blog-Wiki-Date"[^]*?window\.__isArticle && window\.__giscusConfig[^]*?<BlogGiscus/,
   )
-  const source = fs.readFileSync(path.join(__dirname, '../src/components/giscus/index.tsx'), 'utf8')
+  const source = fs.readFileSync(path.join(__dirname, '../src/components/giscus/load.ts'), 'utf8')
   assert.match(source, /script\.src = 'https:\/\/giscus\.app\/client\.js'/)
   assert.match(source, /script\.crossOrigin = 'anonymous'/)
   assert.match(source, /data-wiki-theme/)
@@ -376,3 +376,53 @@ test('wiki theme stays in its pre-rendered variables while standalone retains it
     else assert.equal(sheet.href,'/dark.css');
   }
 });
+
+test('full wiki index is fetched only on demand, shared, and retryable after failure', async () => {
+  const source = fs.readFileSync(path.join(__dirname, '../src/utils/wikiMenuData.ts'), 'utf8')
+  const output = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText
+  const window = { __wikiIndexUri: '/zh/release/wiki-index.hash.txt' }
+  let calls = 0, fail = true
+  const context = { exports: {}, window, Map, Promise, AbortController, setTimeout, clearTimeout,
+    fetch: async uri => { calls++; assert.equal(uri, window.__wikiIndexUri); return { ok: !fail, text: async () => '首页:0:@posts\n其他分类:1:@essays' } },
+    require: () => ({ parseTree: text => ({ text }) }) }
+  vm.runInNewContext(output, context)
+  const { loadWikiIndex } = context.exports
+  assert.equal(calls, 0)
+  const first = loadWikiIndex()
+  assert.equal(first, loadWikiIndex())
+  await assert.rejects(first, /unavailable/)
+  fail = false
+  const result = await loadWikiIndex()
+  assert.equal(calls, 2)
+  assert.equal(result.text, window.__wiki)
+  assert.equal(await loadWikiIndex(), result)
+  assert.equal(calls, 2)
+})
+
+test('scoped native menu is not filtered or flattened twice', () => {
+  const { filterTreeByNav } = load('utils/parseWikiLeaf.ts', { __nav: 'life' })
+  const tree = { path: '/blog', title: 'blog', wikiScoped: true, children: [
+    { title: 'life', path: '/blog/life/life', children: [{ title: '文章:1:@life', path: '/blog/life/life/文章:1:@life' }] },
+  ] }
+  assert.equal(filterTreeByNav(tree), tree)
+})
+
+test('native menu reconstruction preserves full numeric routes, punctuation, and lifted directory paths', () => {
+  const leaf = { tagName: 'A', dataset: {}, textContent: '结构:路由', getAttribute: () => '/中文/11/22/33/' }
+  const directory = { tagName: 'DETAILS', dataset: { wikiPath: '/blog/我的随笔/子目录' }, querySelector: () => ({ children: [{ firstElementChild: leaf, dataset: {} }] }) }
+  const home = { title: 'Home:0:@posts', path: '/blog/Home:0:@posts' }
+  const { readWikiMenu } = load('utils/wikiMenuData.ts', {})
+  const tree = readWikiMenu({ querySelector: () => ({ children: [{ firstElementChild: directory }] }) }, home)
+  assert.equal(tree.children[0], home)
+  assert.equal(tree.children[1].title, '子目录')
+  assert.equal(tree.children[1].children[0].title, '结构:路由:11/22/33:@中文')
+  assert.equal(tree.children[1].children[0].path, '/blog/我的随笔/子目录/结构:路由:11/22/33:@中文')
+})
+
+test('native lifted leaves retain source parents and names normalized for display', () => {
+  const { readWikiMenu } = load('utils/wikiMenuData.ts', { __basename: '/zh' })
+  const leaf = { tagName: 'A', dataset: { wikiName: 'API' }, textContent: 'Api', getAttribute: () => '/zh/essays/12/34/' }
+  const tree = readWikiMenu({ querySelector: () => ({ children: [{ dataset: { wikiParent: '/blog/我的随笔' }, firstElementChild: leaf }] }) })
+  assert.equal(tree.children[0].title, 'API:12/34:@essays')
+  assert.equal(tree.children[0].path, '/blog/我的随笔/API:12/34:@essays')
+})

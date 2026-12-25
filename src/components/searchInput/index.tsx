@@ -10,7 +10,9 @@ import { store } from '../../store'
 import { checkIsMob, collect, debounce } from '../../utils'
 import { createWikiPostPath, parseWikiLeaf } from '../../utils/parseWikiLeaf'
 import { handleKeyInput } from '../../utils/handleKeyInput'
-import { HighLightHTML } from '../highLight-html'
+import { loadWikiIndex } from '../../utils/wikiMenuData'
+// Only the standalone search uses server-side HTML string rendering.
+const HighLightHTML = __WIKI_BUILD__ ? null : require('../highLight-html').HighLightHTML
 
 type Item = {
   path: string
@@ -22,10 +24,21 @@ type Item = {
 
 type Search = (value: string) => void
 
-const useSearch = (blog: Blog['tree']): [Item[], Search, string] => {
-  const list = collect(blog).filter(l => l.title && !l['children'])
+const useSearch = (blog: Blog['tree']): [Item[], Search, string, boolean, boolean] => {
+  const [index, setIndex] = useState<Blog['tree']>()
+  const [indexError, setIndexError] = useState(false)
+  const list = collect(index || blog).filter(l => l.title && !l['children'])
   const [result, set] = useState<Item[]>([])
   const [query, setSearch] = useState('')
+
+  useEffect(() => {
+    if (!query || !origin.isWiki || !window.__wikiIndexUri || index) return
+    let active = true
+    setIndexError(false)
+    loadWikiIndex().then(tree => { if (active) setIndex(tree) })
+      .catch(() => { if (active) setIndexError(true) })
+    return () => { active = false }
+  }, [query, index])
 
   useEffect(() => {
     if (query) {
@@ -46,9 +59,9 @@ const useSearch = (blog: Blog['tree']): [Item[], Search, string] => {
     } else {
       set([])
     }
-  }, [query])
+  }, [query, index, blog])
 
-  return [result, setSearch, query]
+  return [result, setSearch, query, !!(query && window.__wikiIndexUri && !index), indexError]
 }
 
 const Input = React.forwardRef<
@@ -215,7 +228,7 @@ export interface SearchInput {
 }
 
 export const SearchInput = ({ blog }: SearchInput) => {
-  const [result, search, query] = useSearch(blog)
+  const [result, search, query, loadingIndex, indexError] = useSearch(blog)
   const [enable, set] = useState(false)
   const ref = useRef<HTMLInputElement>()
   const pendingBlur = useRef<ReturnType<typeof setTimeout>>()
@@ -263,15 +276,22 @@ export const SearchInput = ({ blog }: SearchInput) => {
           ref={ref}
           search={search}
           onblur={() => { clearTimeout(pendingBlur.current); pendingBlur.current = setTimeout(() => set(false), 500) }}
-          onfocus={() => { clearTimeout(pendingBlur.current); set(true) }}
+          onfocus={() => {
+            clearTimeout(pendingBlur.current)
+            set(true)
+            if (origin.isWiki && window.__wikiIndexUri) void loadWikiIndex().catch(() => {})
+          }}
         />
       </form>
       {popupOpen && <div className="SearchInput-Backdrop" aria-hidden="true"
         onClick={() => { set(false); ref.current.blur() }} />}
       <ul className="SearchInput-List">
+        {popupOpen && loadingIndex && <li role="status" style={{ padding: '8px 12px' }}>
+          {indexError ? (document.documentElement.lang.startsWith('zh') ? '全站搜索暂不可用，当前目录仍可搜索；修改关键词可重试。' : 'Full search unavailable. Current menu results remain available; change your query to retry.') : (document.documentElement.lang.startsWith('zh') ? '正在加载全站搜索…' : 'Loading full search…')}
+        </li>}
         {renderResult(
           result.slice(0, isMob ? 5 : 6),
-          enable && !!query,
+          enable && !!query && (!loadingIndex || result.length > 0 || indexError),
           onSubmit
         )}
       </ul>

@@ -24,7 +24,10 @@ import {
 import { useTwoSlash } from '../../hooks/useTwoSlash'
 import { i18n } from '../../i18n'
 import { Icon } from '../../iconfont'
-import { API, requestContent } from '../../request'
+import { API } from '../../request/api'
+const requestContent: typeof import('../../request/fetches').requestContent = __WIKI_BUILD__
+  ? (...args) => import('../../request/fetches').then(module => module.requestContent(...args))
+  : require('../../request/fetches').requestContent
 import { store } from '../../store'
 import {
   collect,
@@ -290,8 +293,8 @@ export const Blog = React.forwardRef<HTMLElement, Blog>(
                   <WikiBody key={pageKey} className="Blog-Wiki-Body" aria-labelledby="wiki-page-title">
                     <h1 id="wiki-page-title" className="Blog-Main-Title">{window.__title}</h1>
                     <div className="Blog-Main-Content">
-                      <Markdown>{decodeURIComponent(window.__blog)}</Markdown>
-                      {content404List.length > 0 && <Content404 list={content404List} />}
+                      <Markdown>{window.__blogEncoding === 'text' ? window.__blog : decodeURIComponent(window.__blog)}</Markdown>
+                      {(window.__is404 || content404List.length > 0) && <Content404 key={window.location.pathname} list={content404List} />}
                     </div>
                     {(window.__publishedTime || window.__modifiedTime) ? (
                       <p className="Blog-Wiki-Date">

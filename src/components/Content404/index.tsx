@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
+import { loadWikiIndex } from '../../utils/wikiMenuData'
 import { getWiki404Candidates } from '../../utils/wikiNotFound'
 import { Loading } from '../loading'
 
@@ -20,7 +21,15 @@ export const getContent404List = (): Content404Item[] => {
   return getWiki404Candidates(window.__wiki || '', window.location.pathname)
 }
 
-export const Content404: React.FC<Content404Props> = ({ list }) => {
+export const Content404: React.FC<Content404Props> = ({ list: initialList }) => {
+  const [loaded, setLoaded] = useState<Content404Item[]>()
+  const list = loaded || initialList
+  useEffect(() => {
+    if (!is404() || !window.__wikiIndexUri) return
+    let active = true
+    loadWikiIndex().then(() => { if (active) setLoaded(getContent404List()) }).catch(() => {})
+    return () => { active = false }
+  }, [window.location.pathname])
   useEffect(() => {
     if (list.length === 1 && list[0]?.exact !== false) {
       const href = list[0].path + window.location.search + window.location.hash

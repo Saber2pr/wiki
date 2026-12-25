@@ -36,7 +36,7 @@ const createConfig = ops => {
         // 使用babel编译js、jsx、ts、tsx
         {
           test: /\.(js|jsx|ts|tsx)$/,
-          use: ['babel-loader'],
+          use: [{ loader: 'babel-loader', options: isWiki ? { envName: 'wiki' } : {} }],
         },
         {
           test: /\.(woff|woff2|svg|eot|ttf|png)$/,
@@ -74,6 +74,7 @@ const createConfig = ops => {
         templateContent: templateContent(config.title, {
           injectHead: `
           <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+          ${isWiki ? '<meta name="wiki-menu-data" content="dom-v1">' : ''}
           <meta name="keywords" content="量化交易,freqtrade,web3,react,antd,typescript,javascript,css,html,前端学习,前端进阶,个人博客">
           <meta name="description" content="长期更新前端技术文章,分享前端技术经验">
           <script async src="/click-mask/click-mask.min.js"></script>`,

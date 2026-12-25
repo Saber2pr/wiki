@@ -16,28 +16,6 @@ export interface GiscusConfig {
   loading: string
 }
 
-const attributes: Record<keyof GiscusConfig, string> = {
-  repo: 'data-repo',
-  repoId: 'data-repo-id',
-  category: 'data-category',
-  categoryId: 'data-category-id',
-  mapping: 'data-mapping',
-  strict: 'data-strict',
-  reactionsEnabled: 'data-reactions-enabled',
-  emitMetadata: 'data-emit-metadata',
-  inputPosition: 'data-input-position',
-  theme: 'data-theme',
-  lang: 'data-lang',
-  loading: 'data-loading',
-}
-
-const currentTheme = (config: GiscusConfig) =>
-  document.documentElement.dataset.wikiTheme === 'dark'
-    ? 'dark'
-    : document.documentElement.dataset.wikiTheme === 'light'
-      ? 'light'
-      : config.theme
-
 export const BlogGiscus = () => {
   const config = (window as Window & { __giscusConfig?: GiscusConfig }).__giscusConfig
   const hostRef = useRef<HTMLDivElement>()
@@ -47,34 +25,40 @@ export const BlogGiscus = () => {
     const host = hostRef.current
     if (!host || !config) return
 
-    host.replaceChildren()
-    const script = document.createElement('script')
-    script.src = 'https://giscus.app/client.js'
-    script.id = 'wiki-giscus-client'
-    script.async = true
-    script.crossOrigin = 'anonymous'
-    Object.entries(attributes).forEach(([key, attribute]) => {
-      const value = key === 'theme' ? currentTheme(config) : config[key as keyof GiscusConfig]
-      script.setAttribute(attribute, String(value))
-    })
-    host.appendChild(script)
-
-    const applyTheme = () => {
-      const frame = host.querySelector<HTMLIFrameElement>('iframe.giscus-frame')
-      frame?.contentWindow?.postMessage(
-        { giscus: { setConfig: { theme: currentTheme(config) } } },
-        'https://giscus.app',
-      )
+    let active = true
+    let dispose: (() => void) | undefined
+    let started = false
+    const failed = () => {
+      dispose?.()
+      dispose = undefined
+      started = false
+      if (active) {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = chinese ? '评论加载失败，点击重试。' : 'Comments unavailable. Click to retry.'
+        host.replaceChildren(button)
+      }
     }
-    const observer = new MutationObserver(applyTheme)
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-wiki-theme'],
-    })
-
+    const load = () => {
+      if (started) return
+      started = true
+      observer?.disconnect()
+      void import(/* webpackChunkName: "wiki-comments" */ './load').then(module => {
+        if (active && host.isConnected) dispose = module.mountGiscus(host, config, failed)
+      }).catch(failed)
+    }
+    const retry = () => { if (!started) { host.textContent = ''; load() } }
+    const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) load()
+    }, { rootMargin: '200px 0px' })
+    host.addEventListener('click', retry)
+    if (observer) observer.observe(host)
+    else load()
     return () => {
-      observer.disconnect()
-      host.replaceChildren()
+      active = false
+      observer?.disconnect()
+      host.removeEventListener('click', retry)
+      dispose?.()
     }
   }, [config, window.location.pathname])
 
